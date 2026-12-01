@@ -20,13 +20,14 @@ Then open the app in **Expo Go** (scan the QR code), an Android emulator (`a`), 
 - TypeScript in strict mode
 - `StyleSheet.create` for every style, with shared design tokens in `src/constants/theme.ts`
 
-## Current status — Assignment 2: Interactive Home and category grid
+## Current status — Assignment 3: Category navigation
 
-- Controlled search input (`searchQuery` with `useState`). A **Clear** button appears only when the input has text.
-- A "Searching for: …" preview appears when the trimmed query is not empty. Results are not filtered yet.
-- `src/data/categories.ts` exports a typed `Category` model and 6 campus categories.
-- A reusable `CategoryCard` component takes `category` and `onPress` props and falls back to the category's initial if its image fails to load.
-- A two-column category grid is rendered with `categories.map` and `flexWrap`. Tapping a card shows an alert with the category's name.
+- The root `src/app/_layout.tsx` is a **Stack**. `src/app/(tabs)/_layout.tsx` holds the native **Home / Explore** tabs.
+- There is one dynamic route, `src/app/category/[id].tsx`, for every category.
+- Home calls `router.push({ pathname: '/category/[id]', params: { id } })` when a category card is tapped.
+- The category screen reads `id` with a typed `useLocalSearchParams`, then looks up the category with `categories.find`.
+- The header title is `category?.name ?? 'Category'`.
+- An unknown id such as `/category/999` shows **Category not found** with a way back to Home.
 
 ## Milestone log
 
@@ -34,3 +35,4 @@ Then open the app in **Expo Go** (scan the QR code), an Android emulator (`a`), 
 | --- | --- | --- |
 | `assignment-1` | Static Home shell | Replaced the Expo starter with the CampusStore Home screen: header, search area and category intro, all styled with StyleSheet and Flexbox. |
 | `assignment-2` | Interactive Home + categories | Added the controlled search with clear and preview, a typed category data file, and a reusable `CategoryCard` in a data-driven two-column grid. |
+| `assignment-3` | Category navigation | Moved the tabs into a `(tabs)` group under a root Stack, and added the dynamic `category/[id]` screen with `find`-based lookup and a not-found state. |

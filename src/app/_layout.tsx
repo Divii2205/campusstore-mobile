@@ -1,12 +1,26 @@
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
-import AppTabs from '@/components/app-tabs';
+import { Colors } from '@/constants/theme';
 
+/**
+ * Root navigator: a Stack that holds the tab group and the category detail screen.
+ * Category screens are pushed on top of the tabs, so the back button returns to Home.
+ */
 export default function RootLayout() {
   return (
     <>
       <StatusBar style="light" />
-      <AppTabs />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: Colors.ink },
+          headerTintColor: Colors.textOnInk,
+          headerTitleStyle: { fontWeight: '700' },
+          contentStyle: { backgroundColor: Colors.paper },
+        }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="category/[id]" options={{ title: 'Category' }} />
+      </Stack>
     </>
   );
 }
