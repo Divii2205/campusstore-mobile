@@ -1,98 +1,212 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { BottomTabInset, Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 
 export default function HomeScreen() {
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled">
+        {/* Header: brand + tagline + campus location */}
+        <View style={styles.header}>
+          <View style={styles.brandRow}>
+            <View style={styles.logoBadge}>
+              <Text style={styles.logoText}>CS</Text>
+            </View>
+            <View style={styles.brandTextGroup}>
+              <Text style={styles.appName}>CampusStore</Text>
+              <Text style={styles.tagline}>Ready for your next class</Text>
+            </View>
+          </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+          <View style={styles.locationRow}>
+            <View style={styles.locationPill}>
+              <Text style={styles.locationLabel}>Delivering to</Text>
+              <Text style={styles.locationText}>North Campus · Hostel Block C</Text>
+            </View>
+            <View style={styles.timingPill}>
+              <Text style={styles.timingText}>Open till 10 PM</Text>
+            </View>
+          </View>
+        </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+        {/* Search area (uncontrolled for now) */}
+        <View style={styles.searchCard}>
+          <Text style={styles.searchLabel}>Find campus essentials</Text>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search notebooks, snacks, bottles…"
+            placeholderTextColor={Colors.textMuted}
+            returnKeyType="search"
+            accessibilityLabel="Search campus essentials"
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        {/* Category section (cards arrive in Assignment 2) */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Shop by Category</Text>
+          <Text style={styles.sectionIntro}>
+            From lecture-ready stationery to late-night hostel snacks, browse everything a
+            student needs between classes. Pick a category to see what is in stock at the
+            campus store today.
+          </Text>
+        </View>
+
+        <View style={styles.infoBanner}>
+          <Text style={styles.infoTitle}>Free pickup at the Student Activity Centre</Text>
+          <Text style={styles.infoBody}>
+            Collect your essentials between lectures — no queues, no delivery charges.
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
   safeArea: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    backgroundColor: Colors.ink,
   },
-  heroSection: {
+  scroll: {
+    flex: 1,
+    backgroundColor: Colors.paper,
+  },
+  scrollContent: {
+    paddingBottom: BottomTabInset + Spacing.xl,
+  },
+  header: {
+    backgroundColor: Colors.ink,
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.lg,
+    paddingBottom: Spacing.xxl,
+    gap: Spacing.lg,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  logoBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.highlighter,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  logoText: {
+    color: Colors.ink,
+    fontSize: FontSize.title,
+    fontWeight: '900',
+  },
+  brandTextGroup: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
   },
-  title: {
-    textAlign: 'center',
+  appName: {
+    color: Colors.textOnInk,
+    fontSize: FontSize.heading,
+    fontWeight: '800',
   },
-  code: {
-    textTransform: 'uppercase',
+  tagline: {
+    color: Colors.textOnInkMuted,
+    fontSize: FontSize.body,
+    marginTop: 2,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  locationPill: {
+    flex: 1,
+    backgroundColor: Colors.inkSoft,
+    borderRadius: Radius.md,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+  },
+  locationLabel: {
+    color: Colors.textOnInkMuted,
+    fontSize: FontSize.caption,
+  },
+  locationText: {
+    color: Colors.textOnInk,
+    fontSize: FontSize.body,
+    fontWeight: '600',
+  },
+  timingPill: {
+    backgroundColor: Colors.highlighter,
+    borderRadius: Radius.pill,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.md,
+  },
+  timingText: {
+    color: Colors.ink,
+    fontSize: FontSize.caption,
+    fontWeight: '700',
+  },
+  searchCard: {
+    marginTop: -Spacing.xl,
+    marginHorizontal: Spacing.lg,
+    backgroundColor: Colors.card,
+    borderRadius: Radius.lg,
+    padding: Spacing.lg,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    gap: Spacing.sm,
+  },
+  searchLabel: {
+    color: Colors.text,
+    fontSize: FontSize.body,
+    fontWeight: '700',
+  },
+  searchInput: {
+    backgroundColor: Colors.paper,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.md,
+    fontSize: FontSize.bodyLarge,
+    color: Colors.text,
+  },
+  section: {
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.xl,
+    gap: Spacing.sm,
+  },
+  sectionTitle: {
+    color: Colors.ink,
+    fontSize: FontSize.title,
+    fontWeight: '800',
+  },
+  sectionIntro: {
+    color: Colors.textMuted,
+    fontSize: FontSize.body,
+    lineHeight: 21,
+  },
+  infoBanner: {
+    marginHorizontal: Spacing.lg,
+    marginTop: Spacing.xl,
+    padding: Spacing.lg,
+    borderRadius: Radius.lg,
+    backgroundColor: Colors.highlighterSoft,
+    borderLeftWidth: 4,
+    borderLeftColor: Colors.highlighter,
+    gap: Spacing.xs,
+  },
+  infoTitle: {
+    color: Colors.ink,
+    fontSize: FontSize.bodyLarge,
+    fontWeight: '700',
+  },
+  infoBody: {
+    color: Colors.text,
+    fontSize: FontSize.body,
+    lineHeight: 20,
   },
 });
