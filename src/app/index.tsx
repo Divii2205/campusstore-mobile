@@ -1,9 +1,19 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
 import { BottomTabInset, Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  const handleCategoryPress = (category: Category) => {
+    Alert.alert(category.name, `You selected ${category.name}. Category pages are coming soon.`);
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <ScrollView
@@ -33,19 +43,37 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Search area (uncontrolled for now) */}
+        {/* Search area (controlled input) */}
         <View style={styles.searchCard}>
           <Text style={styles.searchLabel}>Find campus essentials</Text>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search notebooks, snacks, bottles…"
-            placeholderTextColor={Colors.textMuted}
-            returnKeyType="search"
-            accessibilityLabel="Search campus essentials"
-          />
+          <View style={styles.searchRow}>
+            <TextInput
+              style={styles.searchInput}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Search notebooks, snacks, bottles…"
+              placeholderTextColor={Colors.textMuted}
+              returnKeyType="search"
+              accessibilityLabel="Search campus essentials"
+            />
+            {searchQuery.length > 0 && (
+              <Pressable
+                onPress={() => setSearchQuery('')}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                style={({ pressed }) => [styles.clearButton, pressed && styles.clearPressed]}>
+                <Text style={styles.clearText}>Clear</Text>
+              </Pressable>
+            )}
+          </View>
+          {trimmedQuery.length > 0 && (
+            <Text style={styles.searchPreview}>
+              Searching for: <Text style={styles.searchPreviewQuery}>{trimmedQuery}</Text>
+            </Text>
+          )}
         </View>
 
-        {/* Category section (cards arrive in Assignment 2) */}
+        {/* Category section: data-driven grid */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Shop by Category</Text>
           <Text style={styles.sectionIntro}>
@@ -53,6 +81,12 @@ export default function HomeScreen() {
             student needs between classes. Pick a category to see what is in stock at the
             campus store today.
           </Text>
+
+          <View style={styles.categoryGrid}>
+            {categories.map((category) => (
+              <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
+            ))}
+          </View>
         </View>
 
         <View style={styles.infoBanner}>
@@ -164,7 +198,13 @@ const styles = StyleSheet.create({
     fontSize: FontSize.body,
     fontWeight: '700',
   },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
   searchInput: {
+    flex: 1,
     backgroundColor: Colors.paper,
     borderRadius: Radius.md,
     borderWidth: 1,
@@ -173,6 +213,35 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
     fontSize: FontSize.bodyLarge,
     color: Colors.text,
+  },
+  clearButton: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.md,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.ink,
+  },
+  clearPressed: {
+    opacity: 0.8,
+  },
+  clearText: {
+    color: Colors.textOnInk,
+    fontSize: FontSize.body,
+    fontWeight: '700',
+  },
+  searchPreview: {
+    color: Colors.textMuted,
+    fontSize: FontSize.body,
+  },
+  searchPreviewQuery: {
+    color: Colors.ink,
+    fontWeight: '700',
+  },
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: Spacing.md,
+    marginTop: Spacing.sm,
   },
   section: {
     paddingHorizontal: Spacing.lg,

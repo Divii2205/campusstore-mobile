@@ -20,15 +20,17 @@ Then open the app in **Expo Go** (scan the QR code), an Android emulator (`a`), 
 - TypeScript in strict mode
 - `StyleSheet.create` for every style, with shared design tokens in `src/constants/theme.ts`
 
-## Current status — Assignment 1: Static Home shell
+## Current status — Assignment 2: Interactive Home and category grid
 
-- Header with the app name, the tagline "Ready for your next class", and the campus delivery location in a horizontal (`flexDirection: 'row'`) layout
-- Search area with an informative placeholder (uncontrolled for now)
-- Scrollable "Shop by Category" section with introductory text
-- Safe-area aware layout; every string is rendered inside `<Text>`
+- Controlled search input (`searchQuery` with `useState`). A **Clear** button appears only when the input has text.
+- A "Searching for: …" preview appears when the trimmed query is not empty. Results are not filtered yet.
+- `src/data/categories.ts` exports a typed `Category` model and 6 campus categories.
+- A reusable `CategoryCard` component takes `category` and `onPress` props and falls back to the category's initial if its image fails to load.
+- A two-column category grid is rendered with `categories.map` and `flexWrap`. Tapping a card shows an alert with the category's name.
 
 ## Milestone log
 
 | Tag | Milestone | Summary |
 | --- | --- | --- |
 | `assignment-1` | Static Home shell | Replaced the Expo starter with the CampusStore Home screen: header, search area and category intro, all styled with StyleSheet and Flexbox. |
+| `assignment-2` | Interactive Home + categories | Added the controlled search with clear and preview, a typed category data file, and a reusable `CategoryCard` in a data-driven two-column grid. |
