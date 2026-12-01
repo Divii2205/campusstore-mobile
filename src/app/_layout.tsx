@@ -10,13 +10,15 @@ import { Colors } from '@/constants/theme';
 export default function RootLayout() {
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style="auto" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: Colors.ink },
-          headerTintColor: Colors.textOnInk,
-          headerTitleStyle: { fontWeight: '700' },
-          contentStyle: { backgroundColor: Colors.paper },
+          headerStyle: { backgroundColor: Colors.surface },
+          headerTintColor: Colors.brand,
+          headerTitleStyle: { fontWeight: '800', color: Colors.text },
+          headerShadowVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
+          contentStyle: { backgroundColor: Colors.background },
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="category/[id]" options={{ title: 'Category' }} />

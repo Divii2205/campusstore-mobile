@@ -1,0 +1,69 @@
+# Changelog
+
+All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
+
+## [assignment-5] — Complete browsing experience
+
+### Added
+- A two-column product catalog using `FlatList` with `data`, `renderItem`, `keyExtractor`, `numColumns={2}` and `columnWrapperStyle`.
+- A `ListHeaderComponent` with category chips for switching in place, the category title and an item-count badge.
+- A `ListEmptyComponent` ("Restocking soon") for valid categories with no products. *Exam Kits* has none on purpose.
+- A separate *404 · Category not found* view for unknown ids.
+- A redesigned Home:
+  - a pickup-location card with the pickup time (ETA)
+  - a sticky search bar with an inline clear (✕) button
+  - a swipeable row of promo banners (`src/data/promotions.ts`)
+  - a 3-column tinted category grid
+  - a "Campus bestsellers" strip
+  - a highlights card
+- A redesigned Explore tab: a live status pill, pickup points with walking times, and a "how it works" section.
+- Reusable `SectionHeader` and `SearchIcon` components.
+- Brand assets: an app icon, adaptive Android icon layers, a monochrome icon, a splash screen and a favicon.
+- Documentation: a product README, `docs/TESTING.md`, `docs/SUBMISSION.md` and this changelog.
+
+### Changed
+- The design system (`src/constants/theme.ts`) now has brand, surface, text and feedback colour tokens, a 4-pt spacing scale, a radius scale and elevation styles.
+- `ProductCard` and `CategoryCard` were restyled to match current shopping-app conventions.
+- Stack headers are now white with minimal back buttons.
+- The category screen respects bottom safe-area edges.
+- The MIT license now names the project owner.
+
+### Removed
+- The ScrollView + `map` product listing, replaced by `FlatList`.
+- The Expo starter icon set.
+
+## [assignment-4] — Product data and reusable cards
+
+### Added
+- A `Product` type and 15 campus products, linked to categories through `categoryId`.
+- A reusable `ProductCard` with a typed `onAdd: (product: Product) => void` callback. It shows the image, name (at most 2 lines), pack size, `₹` price and **ADD**.
+- Category filtering with `products.filter(p => p.categoryId === id)`.
+- An **ADD** alert that names the product. There is no cart state.
+
+## [assignment-3] — Category navigation
+
+### Added
+- A root `Stack` layout, with Home and Explore moved into the `(tabs)` route group.
+- A single dynamic route, `src/app/category/[id].tsx`.
+- Navigation with `router.push`, a typed `useLocalSearchParams`, and a `categories.find` lookup.
+- The header title `category?.name ?? 'Category'` and a *Category not found* state.
+
+### Changed
+- Tapping a category now navigates to its screen. Before, it showed an alert.
+
+## [assignment-2] — Interactive Home and data-driven categories
+
+### Added
+- A controlled search input (`useState`) with a conditional **Clear** button and a "Searching for: …" preview of the trimmed query.
+- A `Category` type and campus categories in `src/data/categories.ts`.
+- A reusable `CategoryCard` with an `onPress` callback and an image fallback.
+- A data-driven grid built with `categories.map` and `flexWrap`.
+
+## [assignment-1] — Static Home shell
+
+### Added
+- A CampusStore Home screen with a header (app name, tagline, campus location in a horizontal row), a search `TextInput` and a scrollable *Shop by Category* introduction.
+- StyleSheet-based styling with shared design tokens, and a safe-area aware layout.
+
+### Removed
+- Expo starter screens, components, hooks and demo assets.

@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, TileTints } from '@/constants/theme';
 import type { Category } from '@/data/categories';
 
 type CategoryCardProps = {
   category: Category;
   onPress: (category: Category) => void;
+  /** Background colour of the tile. Defaults to the first brand tint. */
+  tint?: string;
 };
 
-export default function CategoryCard({ category, onPress }: CategoryCardProps) {
+export default function CategoryCard({ category, onPress, tint = TileTints[0] }: CategoryCardProps) {
   // If the remote image fails (e.g. no network), show the category initial instead.
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -19,20 +21,20 @@ export default function CategoryCard({ category, onPress }: CategoryCardProps) {
       accessibilityRole="button"
       accessibilityLabel={`Open ${category.name} category`}
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
-      {imageFailed ? (
-        <View style={[styles.image, styles.imageFallback]}>
+      <View style={[styles.tile, { backgroundColor: tint }]}>
+        {imageFailed ? (
           <Text style={styles.fallbackText}>{category.name.charAt(0)}</Text>
-        </View>
-      ) : (
-        <Image
-          source={{ uri: category.image }}
-          style={styles.image}
-          resizeMode="cover"
-          accessibilityIgnoresInvertColors
-          onError={() => setImageFailed(true)}
-        />
-      )}
-      <Text style={styles.name} numberOfLines={1}>
+        ) : (
+          <Image
+            source={{ uri: category.image }}
+            style={styles.image}
+            resizeMode="cover"
+            accessibilityIgnoresInvertColors
+            onError={() => setImageFailed(true)}
+          />
+        )}
+      </View>
+      <Text style={styles.name} numberOfLines={2}>
         {category.name}
       </Text>
     </Pressable>
@@ -41,36 +43,36 @@ export default function CategoryCard({ category, onPress }: CategoryCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    width: '48%',
-    backgroundColor: Colors.card,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    overflow: 'hidden',
+    width: '31%',
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
   cardPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.98 }],
+    opacity: 0.7,
   },
-  image: {
+  tile: {
     width: '100%',
-    aspectRatio: 4 / 3,
-    backgroundColor: Colors.highlighterSoft,
-  },
-  imageFallback: {
+    aspectRatio: 1,
+    borderRadius: Radius.lg,
+    padding: Spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  image: {
+    width: '100%',
+    height: '100%',
+    borderRadius: Radius.md,
+  },
   fallbackText: {
-    color: Colors.ink,
-    fontSize: FontSize.heading,
+    color: Colors.brand,
+    fontSize: FontSize.display,
     fontWeight: '800',
   },
   name: {
-    color: Colors.ink,
-    fontSize: FontSize.bodyLarge,
-    fontWeight: '700',
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.md,
+    color: Colors.text,
+    fontSize: FontSize.caption,
+    fontWeight: '600',
+    textAlign: 'center',
+    lineHeight: 16,
   },
 });

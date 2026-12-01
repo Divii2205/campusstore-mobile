@@ -1,0 +1,44 @@
+# QA Test Plan
+
+This document lists the checks that run before every tagged milestone and the most recent results.
+
+## 1. Static checks
+
+| Check | Command | Expected |
+| --- | --- | --- |
+| Type check | `npx tsc --noEmit` | No errors (strict mode) |
+| Lint | `npm run lint` | No errors or warnings |
+| Native bundle | `npx expo export --platform android` | The bundle builds successfully |
+
+## 2. Functional test cases
+
+| ID | Area | Steps | Expected result |
+| --- | --- | --- | --- |
+| TC-01 | Launch | Open the app | Home renders the app name, tagline, campus location, search, promos and category grid |
+| TC-02 | Search | Focus search with no text | No clear (✕) button is shown |
+| TC-03 | Search | Type `  gel pens ` | The preview reads *Searching for: "gel pens"* (trimmed) and ✕ appears |
+| TC-04 | Search | Tap ✕ | The input empties, and the preview and ✕ disappear |
+| TC-05 | Search | Type only spaces | ✕ is shown and no preview appears |
+| TC-06 | Navigation | Tap each of the 6 category tiles | `/category/<id>` opens with the matching title |
+| TC-07 | Navigation | Open a category, then press back | You return to Home |
+| TC-08 | Filtering | Open *Study Gear* | Only the backpack, calculator and headphones are listed |
+| TC-09 | Catalog | Open any stocked category | Two cards per row. An odd last card keeps half width |
+| TC-10 | Catalog | Tap a category chip | The list switches to that category in place |
+| TC-11 | ADD | Tap **ADD** on a product | An alert names that product and says the cart is coming soon. No counter appears |
+| TC-12 | Empty state | Open *Exam Kits* | "Restocking soon" appears, with 0 items in the header |
+| TC-13 | Invalid id | Open `/category/999` | A *404 · Category not found* view appears, different from TC-12 |
+| TC-14 | Tabs | Switch between Home and Explore | Both render. Category screens open above the tabs |
+| TC-15 | Resilience | Go offline and reopen a category | Images fall back to the item's initial and the layout stays intact |
+| TC-16 | Layout | Run on a small phone (360 × 640) | Text stays readable, every screen scrolls, and nothing is clipped |
+
+## 3. Latest results
+
+Run against the `assignment-5` build in a phone-size browser (390 × 844 at 2×), using a scripted Chromium session:
+
+| Result | Cases |
+| --- | --- |
+| ✅ Pass | TC-01 to TC-10, TC-12 and TC-13. That is 17 automated assertions, including all 6 category routes and the back navigation |
+| 🔲 Manual on device | TC-11 (`Alert` is a no-op on web), TC-14 to TC-16 |
+| Console errors | None |
+
+Run the manual cases on a physical device in Expo Go before recording each demo.

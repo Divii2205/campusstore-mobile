@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Shadow, Spacing } from '@/constants/theme';
 import type { Product } from '@/data/products';
 
 type ProductCardProps = {
@@ -15,25 +15,32 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
 
   return (
     <View style={styles.card}>
-      {imageFailed ? (
-        <View style={[styles.image, styles.imageFallback]}>
-          <Text style={styles.fallbackText}>{product.name.charAt(0)}</Text>
+      <View style={styles.imageWrap}>
+        {imageFailed ? (
+          <View style={[styles.image, styles.imageFallback]}>
+            <Text style={styles.fallbackText}>{product.name.charAt(0)}</Text>
+          </View>
+        ) : (
+          <Image
+            source={{ uri: product.image }}
+            style={styles.image}
+            resizeMode="cover"
+            accessibilityIgnoresInvertColors
+            onError={() => setImageFailed(true)}
+          />
+        )}
+        <View style={styles.pickupTag}>
+          <Text style={styles.pickupTagText}>10 MIN PICKUP</Text>
         </View>
-      ) : (
-        <Image
-          source={{ uri: product.image }}
-          style={styles.image}
-          resizeMode="cover"
-          accessibilityIgnoresInvertColors
-          onError={() => setImageFailed(true)}
-        />
-      )}
+      </View>
 
       <View style={styles.body}>
         <Text style={styles.name} numberOfLines={2}>
           {product.name}
         </Text>
-        <Text style={styles.quantity}>{product.quantity}</Text>
+        <Text style={styles.quantity} numberOfLines={1}>
+          {product.quantity}
+        </Text>
 
         <View style={styles.footer}>
           <Text style={styles.price}>₹{product.price}</Text>
@@ -41,6 +48,7 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
             onPress={() => onAdd(product)}
             accessibilityRole="button"
             accessibilityLabel={`Add ${product.name}`}
+            hitSlop={6}
             style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}>
             <Text style={styles.addText}>ADD</Text>
           </Pressable>
@@ -53,37 +61,59 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    backgroundColor: Colors.card,
+    backgroundColor: Colors.surface,
     borderRadius: Radius.lg,
     borderWidth: 1,
     borderColor: Colors.border,
+    padding: Spacing.sm,
+    ...Shadow.card,
+  },
+  imageWrap: {
+    borderRadius: Radius.md,
     overflow: 'hidden',
+    backgroundColor: Colors.surfaceMuted,
   },
   image: {
     width: '100%',
     aspectRatio: 1,
-    backgroundColor: Colors.highlighterSoft,
   },
   imageFallback: {
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: Colors.accentSoft,
   },
   fallbackText: {
-    color: Colors.ink,
-    fontSize: FontSize.heading,
+    color: Colors.brand,
+    fontSize: FontSize.display,
     fontWeight: '800',
+  },
+  pickupTag: {
+    position: 'absolute',
+    left: Spacing.xs,
+    bottom: Spacing.xs,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: Radius.xs,
+    paddingHorizontal: Spacing.xs + 2,
+    paddingVertical: Spacing.xxs,
+  },
+  pickupTagText: {
+    color: Colors.brand,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.4,
   },
   body: {
     flex: 1,
-    padding: Spacing.md,
-    gap: Spacing.xs,
+    paddingHorizontal: Spacing.xs,
+    paddingTop: Spacing.sm,
+    gap: Spacing.xxs,
   },
   name: {
     color: Colors.text,
-    fontSize: FontSize.body,
-    fontWeight: '700',
-    lineHeight: 19,
-    minHeight: 38, // reserves two lines so cards in a row line up
+    fontSize: FontSize.body - 1,
+    fontWeight: '600',
+    lineHeight: 18,
+    minHeight: 36, // always reserve two lines so cards in a row line up
   },
   quantity: {
     color: Colors.textMuted,
@@ -97,25 +127,27 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.sm,
   },
   price: {
-    color: Colors.ink,
-    fontSize: FontSize.bodyLarge,
+    color: Colors.text,
+    fontSize: FontSize.body,
     fontWeight: '800',
   },
   addButton: {
-    borderWidth: 1.5,
+    minWidth: 64,
+    alignItems: 'center',
+    borderWidth: 1,
     borderColor: Colors.success,
-    backgroundColor: '#EAF6EE',
+    backgroundColor: Colors.successSoft,
     borderRadius: Radius.sm,
-    paddingVertical: Spacing.xs,
+    paddingVertical: 6,
     paddingHorizontal: Spacing.md,
   },
   addPressed: {
-    opacity: 0.75,
+    backgroundColor: '#D3EDD8',
   },
   addText: {
     color: Colors.success,
     fontSize: FontSize.caption,
     fontWeight: '800',
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
   },
 });

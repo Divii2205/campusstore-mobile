@@ -5,9 +5,10 @@ import { Colors } from '@/constants/theme';
 export default function AppTabs() {
   return (
     <NativeTabs
-      backgroundColor={Colors.card}
-      indicatorColor={Colors.highlighterSoft}
-      labelStyle={{ selected: { color: Colors.ink } }}>
+      backgroundColor={Colors.surface}
+      indicatorColor={Colors.accentSoft}
+      iconColor={{ default: Colors.textSubtle, selected: Colors.brand }}
+      labelStyle={{ default: { color: Colors.textMuted }, selected: { color: Colors.brand, fontWeight: '700' } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

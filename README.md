@@ -1,213 +1,239 @@
+<div align="center">
+
+<img src="docs/assets/hero.png" alt="CampusStore — campus essentials, one tap away" width="100%" />
+
 # CampusStore
 
-A mobile app for browsing campus essentials. Students can explore stationery, snacks, study gear, bottles and hostel-room basics. CampusStore is built with **Expo**, **React Native**, **Expo Router** and **TypeScript**.
+**A mobile app for browsing campus essentials, built for students.**
 
-> CampusStore is a **browsing app only**. It has no checkout, cart or payments. The **ADD** button shows a "coming soon" alert for the product.
+[![Expo SDK](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)](https://docs.expo.dev/)
+[![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black)](https://reactnative.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Expo Router](https://img.shields.io/badge/Expo%20Router-typed%20routes-14213D)](https://docs.expo.dev/router/introduction/)
+[![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Web-FFC531)](#getting-started)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+[Overview](#overview) ·
+[Features](#features) ·
+[Screenshots](#screenshots) ·
+[Getting started](#getting-started) ·
+[Architecture](#architecture) ·
+[Quality](#quality) ·
+[Releases](#releases--submissions)
+
+</div>
 
 ---
 
-## Table of contents
+## Overview
 
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [Getting started](#getting-started)
-- [Tech stack](#tech-stack)
-- [Navigation flow](#navigation-flow)
-- [Folder structure](#folder-structure)
-- [TypeScript models](#typescript-models)
-- [Test scenarios](#test-scenarios)
-- [Scope](#scope)
-- [Milestones](#milestones)
+CampusStore helps students find stationery, snacks, study gear, bottles and hostel-room basics. They can browse the catalog, check pack sizes and prices, and know what's in stock before walking to a pickup point between classes.
 
----
+| | |
+| --- | --- |
+| **Product type** | A browsing app, with no checkout. **ADD** shows a "cart coming soon" message for the product. |
+| **Audience** | Students on North Campus |
+| **Platforms** | Android and iOS through Expo Go or a native build. Web is supported for previews. |
+| **Data** | Local, typed catalogs. There is no network backend. |
+| **Status** | `v1.0.0` — all 5 milestones delivered (see [Releases](#releases--submissions)) |
 
 ## Features
 
-- **Home screen**
-  - A branded header with the tagline and campus delivery location.
-  - A controlled search box. **Clear** appears only when the box has text, and a "Searching for: …" preview appears when the trimmed query is not empty.
-  - A two-column **Shop by Category** grid built from data.
-- **Category browsing:** one dynamic route (`/category/[id]`) serves every category.
-- **Product catalog:** a two-column `FlatList` of reusable product cards. Each card shows an image, the name (at most 2 lines), the pack size, the `₹` price and an **ADD** button.
-- **Clear edge cases**
-  - A valid category with no products shows a friendly empty state (`ListEmptyComponent`).
-  - An unknown category id shows a separate **Category not found** screen.
-- **Image fallback:** if a remote image fails to load, the card shows the item's initial instead.
-- **Tabs:** native **Home / Explore** tabs. Explore lists store timings and pickup points.
+| Area | What it does |
+| --- | --- |
+| 🏠 **Home** | A branded header with the pickup location and pickup time (ETA). A sticky search bar. A swipeable row of promo banners. A 3-column category grid. A "Campus bestsellers" strip. |
+| 🔎 **Search** | A controlled input with an inline clear (✕) button that appears only while there is text. A live "Searching for: …" preview of the trimmed query. |
+| 🗂️ **Categories** | One dynamic route, `/category/[id]`. Category chips let you switch categories without leaving the screen. A header shows the item count. |
+| 🛍️ **Catalog** | A two-column `FlatList` of reusable product cards. Each card shows the image, name, pack size, `₹` price and **ADD**. |
+| 🧭 **Edge cases** | A valid category with no products shows a *Restocking soon* state. An unknown id shows a separate *404 · Category not found* screen. |
+| 🖼️ **Image fallback** | If a remote image fails to load, the card shows the item's initial instead of a broken image. |
+| ℹ️ **Explore** | Store timings with an open/closed status, 3 pickup points with walking times, and how the service works. |
+| 🎨 **Brand** | A custom app icon, adaptive Android icon, splash screen and favicon. A single token-based design system. |
 
 ## Screenshots
 
-| Home | Category (FlatList) | Empty category |
-| --- | --- | --- |
-| ![Home](docs/screenshots/home.png) | ![Category](docs/screenshots/category.png) | ![Empty category](docs/screenshots/empty-category.png) |
-
-| Category not found | Explore tab |
-| --- | --- |
-| ![Category not found](docs/screenshots/category-not-found.png) | ![Explore](docs/screenshots/explore.png) |
+<table>
+  <tr>
+    <td align="center"><img src="docs/assets/screenshots/home.png" width="220" alt="Home" /><br /><sub><b>Home</b></sub></td>
+    <td align="center"><img src="docs/assets/screenshots/search.png" width="220" alt="Search" /><br /><sub><b>Controlled search</b></sub></td>
+    <td align="center"><img src="docs/assets/screenshots/category.png" width="220" alt="Category" /><br /><sub><b>Category catalog</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/assets/screenshots/empty-category.png" width="220" alt="Empty category" /><br /><sub><b>Valid, empty category</b></sub></td>
+    <td align="center"><img src="docs/assets/screenshots/category-not-found.png" width="220" alt="Category not found" /><br /><sub><b>Unknown category id</b></sub></td>
+    <td align="center"><img src="docs/assets/screenshots/explore.png" width="220" alt="Explore" /><br /><sub><b>Explore tab</b></sub></td>
+  </tr>
+</table>
 
 ## Getting started
 
-**Requirements:** Node.js 20 or later, plus the Expo Go app on your phone or an Android/iOS emulator.
+### Prerequisites
+
+| Tool | Version |
+| --- | --- |
+| Node.js | 20 LTS or later |
+| npm | 10 or later |
+| Device | The [Expo Go](https://expo.dev/go) app, an Android emulator, or an iOS simulator (macOS only) |
+
+### Install and run
 
 ```bash
-# 1. Install dependencies
+git clone https://github.com/Divii2205/campusstore-mobile.git
+cd campusstore-mobile
 npm install
-
-# 2. Start the development server
 npx expo start
 ```
 
-When the server starts, choose one of these:
+When the dev server is running, use one of these:
 
-- Scan the QR code with **Expo Go** (Android) or the Camera app (iOS).
-- Press `a` to open the Android emulator.
-- Press `i` to open the iOS simulator (macOS only).
-- Press `w` to open it in a web browser.
+- Scan the QR code with **Expo Go**.
+- Press `a` for Android.
+- Press `i` for iOS.
+- Press `w` for web.
 
-Useful scripts:
+### Scripts
 
-| Command | Purpose |
+| Command | Description |
 | --- | --- |
 | `npm start` | Start the Expo dev server |
-| `npm run android` / `npm run ios` / `npm run web` | Start the app on a specific platform |
-| `npm run lint` | Run ESLint (`eslint-config-expo`) |
-| `npx tsc --noEmit` | Type-check the project |
+| `npm run android` · `npm run ios` · `npm run web` | Start the app on a specific platform |
+| `npm run lint` | Run ESLint with `eslint-config-expo` |
+| `npx tsc --noEmit` | Type-check the project in strict mode |
 
-## Tech stack
+## Architecture
 
-| Area | Choice |
+### Navigation
+
+```text
+Root Stack ─ src/app/_layout.tsx
+├── (tabs) ─ native tab navigator ─ src/app/(tabs)/_layout.tsx
+│   ├── Home      /           search · promos · category grid · bestsellers
+│   └── Explore   /explore    timings · pickup points · how it works
+└── category/[id]             pushed above the tabs; back returns to Home
+        ├── id found, products > 0   →  two-column FlatList of ProductCards
+        ├── id found, products = 0   →  ListEmptyComponent  ("Restocking soon")
+        └── id not found             →  404 view  ("Category not found")
+```
+
+| Step | Implementation |
 | --- | --- |
-| Framework | Expo SDK 58, React Native |
-| Navigation | Expo Router: root `Stack`, native tabs, a dynamic `[id]` route |
-| Language | TypeScript in strict mode |
-| UI | React Native core components only (`View`, `Text`, `TextInput`, `ScrollView`, `FlatList`, `Image`, `Pressable`, `SafeAreaView`) |
-| Styling | `StyleSheet.create`, Flexbox, and shared design tokens in `src/constants/theme.ts` |
-| Data | Local, typed mock arrays. There is no backend or storage. |
+| Open a category | `router.push({ pathname: '/category/[id]', params: { id: category.id } })` |
+| Read the route parameter | `const { id } = useLocalSearchParams<{ id: string }>()` |
+| Look up the category | `categories.find((item) => item.id === id)` |
+| Select its products | `products.filter((product) => product.categoryId === id)` |
+| Header title | `category?.name ?? 'Category'` |
+| Switch category in place | `router.setParams({ id })` from the category chips |
 
-## Navigation flow
-
-```text
-Root Stack (src/app/_layout.tsx)
-├── (tabs)  ── native tab navigator (src/app/(tabs)/_layout.tsx)
-│   ├── Home     /          → search + category grid
-│   └── Explore  /explore   → store timings & pickup points
-└── category/[id]           → pushed on top of the tabs
-        ├── valid id, has products → 2-column FlatList of ProductCards
-        ├── valid id, no products  → ListEmptyComponent ("Nothing on this shelf yet")
-        └── unknown id             → "Category not found" + Back to Home
-```
-
-1. On **Home**, tapping a `CategoryCard` calls:
-   ```ts
-   router.push({ pathname: '/category/[id]', params: { id: category.id } });
-   ```
-2. The **category screen** reads the id with `useLocalSearchParams<{ id: string }>()`.
-3. It looks up the category with `categories.find(...)` and its products with `products.filter(...)`.
-4. The header title is `category?.name ?? 'Category'`. The Stack's back button returns to Home.
-
-## Folder structure
+### Project structure
 
 ```text
-src/
-├── app/
-│   ├── _layout.tsx            # Root Stack navigator
-│   ├── (tabs)/
-│   │   ├── _layout.tsx        # Native tabs (Home, Explore)
-│   │   ├── index.tsx          # Home: header, search, category grid
-│   │   └── explore.tsx        # Explore: timings & pickup points
-│   └── category/
-│       └── [id].tsx           # Dynamic category screen (FlatList)
-├── components/
-│   ├── CategoryCard.tsx       # Reusable category tile
-│   ├── ProductCard.tsx        # Reusable product card with ADD
-│   ├── app-tabs.tsx           # Native tab bar (iOS / Android)
-│   └── app-tabs.web.tsx       # Tab bar fallback for web
-├── constants/
-│   └── theme.ts               # Colors, spacing, radius, font sizes
-└── data/
-    ├── categories.ts          # Category type + 6 categories
-    └── products.ts            # Product type + 15 products
+campusstore-mobile/
+├── assets/images/              App icon, adaptive icon layers, splash, favicon, tab icons
+├── docs/
+│   ├── assets/                 README imagery (hero, screenshots)
+│   ├── SUBMISSION.md           Submission record for each milestone
+│   └── TESTING.md              QA test plan and latest results
+├── src/
+│   ├── app/                    Routes (Expo Router, file-based)
+│   │   ├── _layout.tsx         Root Stack
+│   │   ├── (tabs)/
+│   │   │   ├── _layout.tsx     Native tabs
+│   │   │   ├── index.tsx       Home
+│   │   │   └── explore.tsx     Explore
+│   │   └── category/[id].tsx   Dynamic category screen
+│   ├── components/             Reusable UI
+│   │   ├── CategoryCard.tsx
+│   │   ├── ProductCard.tsx
+│   │   ├── SectionHeader.tsx
+│   │   ├── SearchIcon.tsx
+│   │   └── app-tabs(.web).tsx
+│   ├── constants/theme.ts      Design tokens: colour, spacing, radius, type, elevation
+│   └── data/                   Typed local catalogs
+│       ├── categories.ts
+│       ├── products.ts
+│       └── promotions.ts
+├── CHANGELOG.md
+└── README.md
 ```
 
-## TypeScript models
+### Data model
 
 ```ts
-// src/data/categories.ts
 export type Category = {
   id: string;
   name: string;
   image: string;
 };
 
-// src/data/products.ts
 export type Product = {
   id: string;
-  categoryId: string; // refers to Category.id
+  categoryId: string; // foreign key → Category.id
   name: string;
-  price: number;      // stored as a number; "₹" is added in the UI
+  price: number;      // rupees, numeric; "₹" is added in the UI
   quantity: string;   // pack size, e.g. "Pack of 5", "750 ml"
   image: string;
 };
 ```
 
-Component props:
+| Catalog | Count | Notes |
+| --- | --- | --- |
+| Categories | 6 | Stationery, Snacks & Treats, Study Gear, Bottles & Mugs, Room Essentials, Exam Kits |
+| Products | 15 | 3 in each stocked category. Every `categoryId` points to a real category. |
+| Empty category | 1 | *Exam Kits* has no products on purpose, to show the empty state |
+
+### Component contracts
 
 ```ts
-type CategoryCardProps = { category: Category; onPress: (category: Category) => void };
+type CategoryCardProps = { category: Category; onPress: (category: Category) => void; tint?: string };
 type ProductCardProps  = { product: Product;   onAdd:   (product: Product) => void };
 ```
 
-**Catalog:** 6 categories and 15 products.
+### Design system
 
-| Category | Products |
+All visual values come from `src/constants/theme.ts`. No screen hard-codes colours or spacing.
+
+| Token group | Examples |
 | --- | --- |
-| Stationery | 3 |
-| Snacks & Treats | 3 |
-| Study Gear | 3 |
-| Bottles & Mugs | 3 |
-| Room Essentials | 3 |
-| Exam Kits | 0 (used to show the empty state) |
+| Colours | `brand #14213D` · `accent #FFC531` · `background #F4F5F7` · `success #0C831F` |
+| Spacing | 4-pt scale: `xs 4` → `xxxl 32` |
+| Radius | `sm 8` · `md 12` · `lg 16` · `xl 20` · `pill` |
+| Type | `caption 12` · `body 14` · `title 18` · `heading 22` · `display 28` |
+| Elevation | `Shadow.card` and `Shadow.raised`, using the cross-platform `boxShadow` |
 
-## Test scenarios
+## Quality
 
-| # | Scenario | Steps | Expected result |
-| --- | --- | --- | --- |
-| 1 | App launch | Run `npx expo start` and open the app | Home shows the header, search box and category grid without crashing |
-| 2 | Controlled search | Type `  notebook ` | "Searching for: notebook" appears (trimmed). **Clear** is visible |
-| 3 | Clear search | Tap **Clear** | The input empties, and the preview and **Clear** button disappear |
-| 4 | Whitespace only | Type only spaces | **Clear** is visible, but no preview appears |
-| 5 | Category navigation | Tap each of the 6 category cards | The correct category opens, with its name as the header title |
-| 6 | Filtering | Open **Study Gear** | Only the backpack, calculator and headphones are listed |
-| 7 | Two-column grid | Open any stocked category | Two cards per row. An odd last card keeps half width |
-| 8 | ADD placeholder | Tap **ADD** on "Choco Chip Cookies" | An alert names *Choco Chip Cookies* and says the cart is coming soon. No counter or cart appears |
-| 9 | Valid empty category | Open **Exam Kits** | The header shows "0 items in stock" and the empty state says "Nothing on this shelf yet" |
-| 10 | Invalid category | Open `/category/999` (on web: `http://localhost:8081/category/999`) | A **404 · Category not found** screen appears with **Back to Home** |
-| 11 | Back navigation | Open a category, then press back | You return to Home with the tabs visible |
-| 12 | Tabs | Switch between Home and Explore | Both tabs work. Category screens open above the tabs |
-| 13 | Small screen | Run on a small-phone emulator | Text stays readable and every screen scrolls |
-| 14 | Offline images | Disable the network and reopen | Cards show the item's initial instead of a broken image |
+| Check | Command | Status |
+| --- | --- | --- |
+| Type safety | `npx tsc --noEmit` | ✅ Passing |
+| Lint | `npm run lint` | ✅ Passing |
+| Android bundle | `npx expo export --platform android` | ✅ Builds |
+| UI flows (phone-size browser, 390 × 844) | Scripted; see [docs/TESTING.md](docs/TESTING.md) | ✅ 17 / 17 passing |
 
-## Scope
+### Scope
 
-The project uses only the concepts from Class 1 and Class 2. These are **out of scope** on purpose:
+The project stays within the course syllabus (Class 1 and Class 2). These are out of scope on purpose:
 
 - authentication
-- APIs, fetch or a backend
-- databases, AsyncStorage or persistence
-- Redux or the Context API
+- network APIs or a backend
+- persistence (AsyncStorage or databases)
+- global state (Redux or Context)
 - cart or quantity state
 - payments or checkout
 - animations
-- external UI libraries
+- third-party UI libraries
 
-## Milestones
+## Releases & submissions
 
-Each milestone builds on the previous one in this repository. Each one is tagged in git.
+Each milestone builds on the previous one in this repository and is marked with a git tag. Full notes are in [CHANGELOG.md](CHANGELOG.md). Submission details (screenshots, demo video and change summary) are recorded in [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
-| Tag | Milestone | Summary |
-| --- | --- | --- |
-| `assignment-1` | Static Home shell | Replaced the Expo starter with the CampusStore Home screen: header, search area and category intro, all styled with StyleSheet and Flexbox. |
-| `assignment-2` | Interactive Home + categories | Added the controlled search with clear and preview, a typed category data file, and a reusable `CategoryCard` in a data-driven two-column grid. |
-| `assignment-3` | Category navigation | Moved the tabs into a `(tabs)` group under a root Stack, and added the dynamic `category/[id]` screen with `find`-based lookup and a not-found state. |
-| `assignment-4` | Products + reusable cards | Added typed product data linked by `categoryId`, a reusable `ProductCard` with a typed `onAdd` callback, and category filtering. |
-| `assignment-5` | Complete browsing experience | Replaced ScrollView + map with a two-column `FlatList` (`keyExtractor`, `numColumns`, `columnWrapperStyle`, header and empty components). Added distinct empty and not-found states, screenshots and full documentation. |
+| Milestone | Tag | Scope | Demo |
+| --- | --- | --- | --- |
+| A1 · Static Home shell | [`assignment-1`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-1) | Header, search area, category intro; StyleSheet + Flexbox | _add link_ |
+| A2 · Interactive Home | [`assignment-2`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-2) | Controlled search, typed categories, reusable `CategoryCard` grid | _add link_ |
+| A3 · Category navigation | [`assignment-3`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-3) | Root Stack + tabs, dynamic `category/[id]`, not-found handling | _add link_ |
+| A4 · Products | [`assignment-4`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-4) | Typed products, `filter` by category, reusable `ProductCard` | _add link_ |
+| A5 · Complete experience | [`assignment-5`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-5) | Two-column `FlatList`, empty and invalid states, product-grade UI, docs | _add link_ |
+
+## License
+
+Released under the [MIT License](LICENSE).

@@ -64,13 +64,14 @@ const styles = StyleSheet.create({
     maxWidth: 800,
     gap: Spacing.sm,
     paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.xl,
+    paddingHorizontal: Spacing.xxl,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.ink,
+    backgroundColor: Colors.brand,
+    boxShadow: '0px 8px 24px rgba(20, 33, 61, 0.25)',
   },
   brandText: {
     marginRight: 'auto',
-    color: Colors.highlighter,
+    color: Colors.accent,
     fontWeight: '800',
     fontSize: FontSize.bodyLarge,
   },
@@ -80,15 +81,15 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   tabButtonFocused: {
-    backgroundColor: Colors.highlighter,
+    backgroundColor: Colors.accent,
   },
   tabLabel: {
-    color: Colors.textOnInkMuted,
+    color: Colors.brandMuted,
     fontSize: FontSize.body,
     fontWeight: '600',
   },
   tabLabelFocused: {
-    color: Colors.ink,
+    color: Colors.brand,
   },
   pressed: {
     opacity: 0.7,
