@@ -1,15 +1,23 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import ProductCard from '@/components/ProductCard';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
 
-  // One dynamic screen for every category: look the category up by its route id.
+  // find: exactly one category matches the route id (or none for an invalid id).
   const category = categories.find((item) => item.id === id);
+  // filter: every product linked to this category through categoryId.
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  const handleAdd = (product: Product) => {
+    Alert.alert('Coming soon', `${product.name} — the cart is coming soon!`);
+  };
 
   const goHome = () => {
     if (router.canGoBack()) {
@@ -26,20 +34,34 @@ export default function CategoryScreen() {
 
       {category ? (
         <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-          <Image source={{ uri: category.image }} style={styles.banner} resizeMode="cover" />
-
-          <View style={styles.headingBlock}>
-            <Text style={styles.categoryLabel}>Category</Text>
-            <Text style={styles.categoryName}>{category.name}</Text>
+          <View style={styles.hero}>
+            <Image source={{ uri: category.image }} style={styles.heroImage} resizeMode="cover" />
+            <View style={styles.heroText}>
+              <Text style={styles.categoryLabel}>Category</Text>
+              <Text style={styles.categoryName}>{category.name}</Text>
+              <Text style={styles.productCount}>
+                {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} in
+                stock
+              </Text>
+            </View>
           </View>
 
-          <View style={styles.placeholderCard}>
-            <Text style={styles.placeholderTitle}>Products coming next</Text>
-            <Text style={styles.placeholderBody}>
-              The {category.name} shelf is being stocked. Items for this category will appear
-              here soon.
-            </Text>
-          </View>
+          {categoryProducts.length > 0 ? (
+            <View style={styles.productGrid}>
+              {categoryProducts.map((product) => (
+                <View key={product.id} style={styles.gridItem}>
+                  <ProductCard product={product} onAdd={handleAdd} />
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyTitle}>No products yet</Text>
+              <Text style={styles.emptyBody}>
+                The {category.name} shelf is being restocked. Check back soon.
+              </Text>
+            </View>
+          )}
         </ScrollView>
       ) : (
         <View style={styles.notFound}>
@@ -69,14 +91,25 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     gap: Spacing.lg,
   },
-  banner: {
-    width: '100%',
-    aspectRatio: 16 / 9,
+  hero: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    backgroundColor: Colors.card,
     borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: Spacing.md,
+  },
+  heroImage: {
+    width: 72,
+    height: 72,
+    borderRadius: Radius.md,
     backgroundColor: Colors.highlighterSoft,
   },
-  headingBlock: {
-    gap: Spacing.xs,
+  heroText: {
+    flex: 1,
+    gap: 2,
   },
   categoryLabel: {
     color: Colors.textMuted,
@@ -87,10 +120,23 @@ const styles = StyleSheet.create({
   },
   categoryName: {
     color: Colors.ink,
-    fontSize: FontSize.heading,
+    fontSize: FontSize.title,
     fontWeight: '800',
   },
-  placeholderCard: {
+  productCount: {
+    color: Colors.textMuted,
+    fontSize: FontSize.body,
+  },
+  productGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: Spacing.md,
+  },
+  gridItem: {
+    width: '48%',
+  },
+  emptyCard: {
     backgroundColor: Colors.highlighterSoft,
     borderRadius: Radius.lg,
     borderLeftWidth: 4,
@@ -98,12 +144,12 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     gap: Spacing.xs,
   },
-  placeholderTitle: {
+  emptyTitle: {
     color: Colors.ink,
     fontSize: FontSize.bodyLarge,
     fontWeight: '700',
   },
-  placeholderBody: {
+  emptyBody: {
     color: Colors.text,
     fontSize: FontSize.body,
     lineHeight: 20,
