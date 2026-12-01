@@ -1,5 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
 import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
@@ -33,38 +34,52 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-          <View style={styles.hero}>
-            <Image source={{ uri: category.image }} style={styles.heroImage} resizeMode="cover" />
-            <View style={styles.heroText}>
-              <Text style={styles.categoryLabel}>Category</Text>
-              <Text style={styles.categoryName}>{category.name}</Text>
-              <Text style={styles.productCount}>
-                {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} in
-                stock
-              </Text>
-            </View>
-          </View>
-
-          {categoryProducts.length > 0 ? (
-            <View style={styles.productGrid}>
-              {categoryProducts.map((product) => (
-                <View key={product.id} style={styles.gridItem}>
-                  <ProductCard product={product} onAdd={handleAdd} />
+        <SafeAreaView style={styles.screen} edges={['left', 'right', 'bottom']}>
+          <FlatList
+            data={categoryProducts}
+            keyExtractor={(item) => item.id}
+            numColumns={2}
+            renderItem={({ item }) => (
+              <View style={styles.gridItem}>
+                <ProductCard product={item} onAdd={handleAdd} />
+              </View>
+            )}
+            columnWrapperStyle={styles.columnWrapper}
+            contentContainerStyle={styles.listContent}
+            ListHeaderComponent={
+              <View style={styles.hero}>
+                <Image
+                  source={{ uri: category.image }}
+                  style={styles.heroImage}
+                  resizeMode="cover"
+                />
+                <View style={styles.heroText}>
+                  <Text style={styles.categoryLabel}>Category</Text>
+                  <Text style={styles.categoryName}>{category.name}</Text>
+                  <Text style={styles.productCount}>
+                    {categoryProducts.length}{' '}
+                    {categoryProducts.length === 1 ? 'item' : 'items'} in stock
+                  </Text>
                 </View>
-              ))}
-            </View>
-          ) : (
-            <View style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>No products yet</Text>
-              <Text style={styles.emptyBody}>
-                The {category.name} shelf is being restocked. Check back soon.
-              </Text>
-            </View>
-          )}
-        </ScrollView>
+              </View>
+            }
+            ListEmptyComponent={
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyEmoji}>📦</Text>
+                <Text style={styles.emptyTitle}>Nothing on this shelf yet</Text>
+                <Text style={styles.emptyBody}>
+                  {category.name} is a valid category, but it has no products right now. The
+                  campus store is restocking — check back soon.
+                </Text>
+              </View>
+            }
+          />
+        </SafeAreaView>
       ) : (
         <View style={styles.notFound}>
+          <View style={styles.notFoundBadge}>
+            <Text style={styles.notFoundBadgeText}>404</Text>
+          </View>
           <Text style={styles.notFoundTitle}>Category not found</Text>
           <Text style={styles.notFoundBody}>
             We could not find a category with the id “{id ?? 'unknown'}”. It may have been
@@ -87,9 +102,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.paper,
   },
-  content: {
+  listContent: {
     padding: Spacing.lg,
-    gap: Spacing.lg,
+    gap: Spacing.md,
+    flexGrow: 1,
+  },
+  columnWrapper: {
+    justifyContent: 'space-between',
   },
   hero: {
     flexDirection: 'row',
@@ -100,6 +119,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     padding: Spacing.md,
+    marginBottom: Spacing.xs,
   },
   heroImage: {
     width: 72,
@@ -127,22 +147,22 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
     fontSize: FontSize.body,
   },
-  productGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: Spacing.md,
-  },
   gridItem: {
     width: '48%',
   },
   emptyCard: {
-    backgroundColor: Colors.highlighterSoft,
+    alignItems: 'center',
+    backgroundColor: Colors.card,
     borderRadius: Radius.lg,
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.highlighter,
-    padding: Spacing.lg,
-    gap: Spacing.xs,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: Colors.highlighter,
+    paddingVertical: Spacing.xxl,
+    paddingHorizontal: Spacing.xl,
+    gap: Spacing.sm,
+  },
+  emptyEmoji: {
+    fontSize: 40,
   },
   emptyTitle: {
     color: Colors.ink,
@@ -150,9 +170,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   emptyBody: {
-    color: Colors.text,
+    color: Colors.textMuted,
     fontSize: FontSize.body,
     lineHeight: 20,
+    textAlign: 'center',
   },
   notFound: {
     flex: 1,
@@ -161,6 +182,18 @@ const styles = StyleSheet.create({
     padding: Spacing.xl,
     gap: Spacing.md,
     backgroundColor: Colors.paper,
+  },
+  notFoundBadge: {
+    backgroundColor: '#FDECEA',
+    borderRadius: Radius.pill,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.lg,
+  },
+  notFoundBadgeText: {
+    color: Colors.danger,
+    fontSize: FontSize.body,
+    fontWeight: '800',
+    letterSpacing: 1,
   },
   notFoundTitle: {
     color: Colors.ink,
