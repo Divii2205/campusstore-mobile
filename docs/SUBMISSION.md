@@ -10,7 +10,7 @@ Every milestone is submitted with the five items the course requires:
 
 **Repository:** https://github.com/Divii2205/campusstore-mobile
 
-> **Before submitting:** push `main` and all tags (`git push -u origin main --tags`). The demo videos are in `demo/videos/`. Fill in the screenshot links below.
+> **Before submitting:** push `main` and all tags (`git push -u origin main --tags`). The demo videos are in `demo/videos/` and the screenshots are in `demo/screenshots/`.
 
 ---
 
@@ -19,7 +19,7 @@ Every milestone is submitted with the five items the course requires:
 | Item | Value |
 | --- | --- |
 | Tag | [`assignment-1`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-1) |
-| Screenshots | _1. Home (top) · 2. Home scrolled to Shop by Category_ |
+| Screenshots | [Home](../demo/screenshots/A1-1-home.png) · [Search input](../demo/screenshots/A1-2-search-input.png) |
 | Demo (30–60 s) | [demo/videos/A1-static-home-shell.mp4](../demo/videos/A1-static-home-shell.mp4) |
 
 **Change summary:** Replaced the Expo starter with the CampusStore Home screen. It has a header with the app name, tagline and campus location in a horizontal Flexbox row, a search `TextInput` with a clear placeholder, and a `ScrollView` with the *Shop by Category* introduction. All styles use `StyleSheet.create` inside a safe-area layout.
@@ -31,7 +31,7 @@ Every milestone is submitted with the five items the course requires:
 | Item | Value |
 | --- | --- |
 | Tag | [`assignment-2`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-2) |
-| Screenshots | _1. Search with "Searching for" preview · 2. Category grid_ |
+| Screenshots | [Search preview](../demo/screenshots/A2-1-search-preview.png) · [Category grid](../demo/screenshots/A2-2-category-grid.png) |
 | Demo (30–60 s) | [demo/videos/A2-interactive-home.mp4](../demo/videos/A2-interactive-home.mp4) |
 
 **Change summary:** Added a controlled search (`useState`, `value`/`onChangeText`) with a conditional Clear button and a preview of the trimmed query. Added a typed `Category` model in `src/data/categories.ts`, and a reusable `CategoryCard` (with `onPress` callback) rendered in a `flexWrap` grid with `categories.map`. Tapping a card shows an alert with its name.
@@ -43,7 +43,7 @@ Every milestone is submitted with the five items the course requires:
 | Item | Value |
 | --- | --- |
 | Tag | [`assignment-3`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-3) |
-| Screenshots | _1. Category detail screen · 2. Category not found_ |
+| Screenshots | [Category detail](../demo/screenshots/A3-1-category-detail.png) · [Category not found](../demo/screenshots/A3-2-category-not-found.png) |
 | Demo (30–60 s) | [demo/videos/A3-category-navigation.mp4](../demo/videos/A3-category-navigation.mp4) |
 
 **Change summary:**
@@ -59,7 +59,7 @@ Every milestone is submitted with the five items the course requires:
 | Item | Value |
 | --- | --- |
 | Tag | [`assignment-4`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-4) |
-| Screenshots | _1. Filtered products in a category · 2. ADD alert_ |
+| Screenshots | [Study Gear products](../demo/screenshots/A4-1-filtered-products.png) · [Snacks products](../demo/screenshots/A4-2-snacks-products.png) |
 | Demo (30–60 s) | [demo/videos/A4-products.mp4](../demo/videos/A4-products.mp4) |
 
 **Change summary:** Added a typed `Product` model with 15 products linked by `categoryId` (at least 2 in each of 5 categories). Added a reusable `ProductCard` with a typed `onAdd` callback that shows the image, name, pack size, `₹` price and **ADD**. Category screens list `products.filter(...)` results with ScrollView + `map`. **ADD** shows a product-specific "cart coming soon" alert.
@@ -71,7 +71,7 @@ Every milestone is submitted with the five items the course requires:
 | Item | Value |
 | --- | --- |
 | Tag | [`assignment-5`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-5) |
-| Screenshots | _1. Two-column FlatList catalog · 2. Empty category vs. not-found_ |
+| Screenshots | [FlatList catalog](../demo/screenshots/A5-1-flatlist-catalog.png) · [Empty category](../demo/screenshots/A5-2-empty-category.png) · [Not found](../demo/screenshots/A5-3-not-found.png) · [Home](../demo/screenshots/A5-4-home.png) |
 | Demo (30–60 s) | [demo/videos/A5-complete-experience.mp4](../demo/videos/A5-complete-experience.mp4) |
 
 **Change summary:**
