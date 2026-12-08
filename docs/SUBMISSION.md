@@ -10,7 +10,7 @@ Every milestone is submitted with the five items the course requires:
 
 **Repository:** https://github.com/Divii2205/campusstore-mobile
 
-> **Before submitting:** push `main` and all tags (`git push -u origin main --tags`). Then fill in the screenshot and demo links below. Record each demo on a phone after checking out the matching tag (`git checkout assignment-N`), then return with `git checkout main`.
+> **Before submitting:** push `main` and all tags (`git push -u origin main --tags`). The demo videos are in `demo/videos/`. Fill in the screenshot links below.
 
 ---
 
@@ -20,7 +20,7 @@ Every milestone is submitted with the five items the course requires:
 | --- | --- |
 | Tag | [`assignment-1`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-1) |
 | Screenshots | _1. Home (top) · 2. Home scrolled to Shop by Category_ |
-| Demo (30–60 s) | _link_ |
+| Demo (30–60 s) | [demo/videos/A1-static-home-shell.mp4](../demo/videos/A1-static-home-shell.mp4) |
 
 **Change summary:** Replaced the Expo starter with the CampusStore Home screen. It has a header with the app name, tagline and campus location in a horizontal Flexbox row, a search `TextInput` with a clear placeholder, and a `ScrollView` with the *Shop by Category* introduction. All styles use `StyleSheet.create` inside a safe-area layout.
 
@@ -32,7 +32,7 @@ Every milestone is submitted with the five items the course requires:
 | --- | --- |
 | Tag | [`assignment-2`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-2) |
 | Screenshots | _1. Search with "Searching for" preview · 2. Category grid_ |
-| Demo (30–60 s) | _link_ |
+| Demo (30–60 s) | [demo/videos/A2-interactive-home.mp4](../demo/videos/A2-interactive-home.mp4) |
 
 **Change summary:** Added a controlled search (`useState`, `value`/`onChangeText`) with a conditional Clear button and a preview of the trimmed query. Added a typed `Category` model in `src/data/categories.ts`, and a reusable `CategoryCard` (with `onPress` callback) rendered in a `flexWrap` grid with `categories.map`. Tapping a card shows an alert with its name.
 
@@ -44,7 +44,7 @@ Every milestone is submitted with the five items the course requires:
 | --- | --- |
 | Tag | [`assignment-3`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-3) |
 | Screenshots | _1. Category detail screen · 2. Category not found_ |
-| Demo (30–60 s) | _link_ |
+| Demo (30–60 s) | [demo/videos/A3-category-navigation.mp4](../demo/videos/A3-category-navigation.mp4) |
 
 **Change summary:**
 - Added a root `Stack` with a `(tabs)` group for Home and Explore.
@@ -60,7 +60,7 @@ Every milestone is submitted with the five items the course requires:
 | --- | --- |
 | Tag | [`assignment-4`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-4) |
 | Screenshots | _1. Filtered products in a category · 2. ADD alert_ |
-| Demo (30–60 s) | _link_ |
+| Demo (30–60 s) | [demo/videos/A4-products.mp4](../demo/videos/A4-products.mp4) |
 
 **Change summary:** Added a typed `Product` model with 15 products linked by `categoryId` (at least 2 in each of 5 categories). Added a reusable `ProductCard` with a typed `onAdd` callback that shows the image, name, pack size, `₹` price and **ADD**. Category screens list `products.filter(...)` results with ScrollView + `map`. **ADD** shows a product-specific "cart coming soon" alert.
 
@@ -72,7 +72,7 @@ Every milestone is submitted with the five items the course requires:
 | --- | --- |
 | Tag | [`assignment-5`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-5) |
 | Screenshots | _1. Two-column FlatList catalog · 2. Empty category vs. not-found_ |
-| Demo (30–60 s) | _link_ |
+| Demo (30–60 s) | [demo/videos/A5-complete-experience.mp4](../demo/videos/A5-complete-experience.mp4) |
 
 **Change summary:**
 - Replaced ScrollView + `map` with a two-column `FlatList` that uses `keyExtractor`, `numColumns` and `columnWrapperStyle`.

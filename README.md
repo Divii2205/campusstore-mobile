@@ -228,11 +228,11 @@ Each milestone builds on the previous one in this repository and is marked with 
 
 | Milestone | Tag | Scope | Demo |
 | --- | --- | --- | --- |
-| A1 · Static Home shell | [`assignment-1`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-1) | Header, search area, category intro; StyleSheet + Flexbox | _add link_ |
-| A2 · Interactive Home | [`assignment-2`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-2) | Controlled search, typed categories, reusable `CategoryCard` grid | _add link_ |
-| A3 · Category navigation | [`assignment-3`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-3) | Root Stack + tabs, dynamic `category/[id]`, not-found handling | _add link_ |
-| A4 · Products | [`assignment-4`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-4) | Typed products, `filter` by category, reusable `ProductCard` | _add link_ |
-| A5 · Complete experience | [`assignment-5`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-5) | Two-column `FlatList`, empty and invalid states, product-grade UI, docs | _add link_ |
+| A1 · Static Home shell | [`assignment-1`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-1) | Header, search area, category intro; StyleSheet + Flexbox | [▶ Watch](demo/videos/A1-static-home-shell.mp4) |
+| A2 · Interactive Home | [`assignment-2`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-2) | Controlled search, typed categories, reusable `CategoryCard` grid | [▶ Watch](demo/videos/A2-interactive-home.mp4) |
+| A3 · Category navigation | [`assignment-3`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-3) | Root Stack + tabs, dynamic `category/[id]`, not-found handling | [▶ Watch](demo/videos/A3-category-navigation.mp4) |
+| A4 · Products | [`assignment-4`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-4) | Typed products, `filter` by category, reusable `ProductCard` | [▶ Watch](demo/videos/A4-products.mp4) |
+| A5 · Complete experience | [`assignment-5`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-5) | Two-column `FlatList`, empty and invalid states, product-grade UI, docs | [▶ Watch](demo/videos/A5-complete-experience.mp4) |
 
 ## License
 
