@@ -2,6 +2,22 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-9] — Live categories
+
+### Added
+- `@supabase/supabase-js` and `utils/supabase.ts`, which reads `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (publishable key only).
+- `.env.example` with blank placeholders. A missing or invalid setting shows a readable message instead of a crash.
+- `src/types/category.ts`. Database ids are converted to strings.
+- Home loads categories from Supabase once per mount, with loading, error and empty states, and a guard against late answers.
+- `docs/evidence/A9-live-categories.md` with 16 passing checks and screenshots of each state.
+
+### Changed
+- Promo banners find their category by name instead of a fixed id.
+- Local categories and products use the real database ids, as a temporary step.
+
+### Known limitation
+- The category screen still uses local products until Assignment 10.
+
 ## [assignment-8] — Secure Data API
 
 ### Added

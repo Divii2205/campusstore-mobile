@@ -1,6 +1,6 @@
 export type Product = {
   id: string;
-  /** Must match a Category.id in src/data/categories.ts */
+  /** Must match a Category.id in src/data/categories.ts (the Supabase id, as a string). */
   categoryId: string;
   name: string;
   /** Price in rupees, stored as a number; the ₹ symbol is added in the UI. */
@@ -17,7 +17,7 @@ export const products: Product[] = [
   // Stationery
   {
     id: 'p-101',
-    categoryId: 'stationery',
+    categoryId: '2',
     name: 'Ruled Spiral Notebook',
     price: 85,
     quantity: 'A5 · 200 pages',
@@ -25,7 +25,7 @@ export const products: Product[] = [
   },
   {
     id: 'p-102',
-    categoryId: 'stationery',
+    categoryId: '2',
     name: 'Smooth-Flow Gel Pens',
     price: 50,
     quantity: 'Pack of 5',
@@ -33,7 +33,7 @@ export const products: Product[] = [
   },
   {
     id: 'p-103',
-    categoryId: 'stationery',
+    categoryId: '2',
     name: 'Exam Clipboard with Writing Pad',
     price: 120,
     quantity: 'A4 · 1 piece',
@@ -43,7 +43,7 @@ export const products: Product[] = [
   // Snacks & Treats
   {
     id: 'p-201',
-    categoryId: 'snacks',
+    categoryId: '3',
     name: 'Classic Salted Potato Chips',
     price: 30,
     quantity: '52 g',
@@ -51,7 +51,7 @@ export const products: Product[] = [
   },
   {
     id: 'p-202',
-    categoryId: 'snacks',
+    categoryId: '3',
     name: 'Choco Chip Cookies',
     price: 40,
     quantity: 'Pack of 6',
@@ -59,7 +59,7 @@ export const products: Product[] = [
   },
   {
     id: 'p-203',
-    categoryId: 'snacks',
+    categoryId: '3',
     name: 'Masala Instant Noodles',
     price: 56,
     quantity: 'Pack of 4',
@@ -69,7 +69,7 @@ export const products: Product[] = [
   // Study Gear
   {
     id: 'p-301',
-    categoryId: 'study-gear',
+    categoryId: '4',
     name: 'Everyday Campus Backpack',
     price: 1299,
     quantity: '28 L',
@@ -77,7 +77,7 @@ export const products: Product[] = [
   },
   {
     id: 'p-302',
-    categoryId: 'study-gear',
+    categoryId: '4',
     name: 'Scientific Calculator',
     price: 650,
     quantity: '240 functions',
@@ -85,7 +85,7 @@ export const products: Product[] = [
   },
   {
     id: 'p-303',
-    categoryId: 'study-gear',
+    categoryId: '4',
     name: 'Over-Ear Study Headphones',
     price: 1499,
     quantity: 'Wired · 1 piece',
@@ -95,7 +95,7 @@ export const products: Product[] = [
   // Bottles & Mugs
   {
     id: 'p-401',
-    categoryId: 'bottles',
+    categoryId: '5',
     name: 'Insulated Steel Bottle',
     price: 699,
     quantity: '750 ml',
@@ -103,7 +103,7 @@ export const products: Product[] = [
   },
   {
     id: 'p-402',
-    categoryId: 'bottles',
+    categoryId: '5',
     name: 'Packaged Drinking Water',
     price: 20,
     quantity: '1 L',
@@ -111,7 +111,7 @@ export const products: Product[] = [
   },
   {
     id: 'p-403',
-    categoryId: 'bottles',
+    categoryId: '5',
     name: 'Ceramic Coffee Mug',
     price: 199,
     quantity: '350 ml',
@@ -121,7 +121,7 @@ export const products: Product[] = [
   // Room Essentials
   {
     id: 'p-501',
-    categoryId: 'room-essentials',
+    categoryId: '6',
     name: 'LED Study Lamp',
     price: 899,
     quantity: '3 brightness modes',
@@ -129,7 +129,7 @@ export const products: Product[] = [
   },
   {
     id: 'p-502',
-    categoryId: 'room-essentials',
+    categoryId: '6',
     name: 'Soft Hostel Pillow',
     price: 349,
     quantity: '45 × 70 cm',
@@ -137,7 +137,7 @@ export const products: Product[] = [
   },
   {
     id: 'p-503',
-    categoryId: 'room-essentials',
+    categoryId: '6',
     name: 'Mini Desk Succulent',
     price: 249,
     quantity: 'Pot included',

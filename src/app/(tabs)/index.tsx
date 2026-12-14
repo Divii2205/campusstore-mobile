@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
   Image,
@@ -27,9 +28,11 @@ import {
   Spacing,
   TileTints,
 } from '@/constants/theme';
-import { categories, type Category } from '@/data/categories';
 import { products, type Product } from '@/data/products';
 import { promotions } from '@/data/promotions';
+import type { Category } from '@/types/category';
+
+import { supabase, supabaseConfigError } from '../../../utils/supabase';
 
 /** Products highlighted in the "Campus bestsellers" strip. */
 const BESTSELLER_IDS = ['p-101', 'p-202', 'p-401', 'p-302', 'p-501', 'p-102'];
@@ -41,11 +44,65 @@ const HIGHLIGHTS = [
   { id: 'points', title: '3 points', caption: 'Pickup spots on campus' },
 ];
 
+/** Turns a technical network error into a sentence a student can understand. */
+function readableError(message: string): string {
+  if (/failed to fetch|network request failed|networkerror|load failed/i.test(message)) {
+    return 'We could not reach the server. Check your internet connection and open the app again.';
+  }
+  return message;
+}
+
+/** A row of the `category` table as the API returns it (the id is a number). */
+type CategoryRow = { id: number; name: string; image: string };
+
 export default function HomeScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
+
+  // Categories come from Supabase. Loading, an error and an empty list are three different views.
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  // Fetch once when Home mounts. `active` stops a late answer from updating
+  // the screen after it has been closed.
+  useEffect(() => {
+    let active = true;
+
+    async function loadCategories() {
+      if (!supabase) {
+        setLoadError(supabaseConfigError);
+        setLoading(false);
+        return;
+      }
+      try {
+        const { data, error } = await supabase
+          .from('category')
+          .select('id, name, image')
+          .order('id');
+        if (!active) return;
+        if (error) {
+          setLoadError(readableError(error.message));
+        } else {
+          // Database ids are numbers. Routes use strings, so convert once here.
+          const rows = (data ?? []) as CategoryRow[];
+          setCategories(rows.map((row) => ({ id: String(row.id), name: row.name, image: row.image })));
+        }
+      } catch (err) {
+        if (!active) return;
+        setLoadError(readableError(err instanceof Error ? err.message : 'Something went wrong while loading categories.'));
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadCategories();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Each promo card leaves a small "peek" of the next one so users know they can swipe.
   const promoWidth = Math.min(width, 520) - Spacing.lg * 2 - Spacing.xxxl;
@@ -144,10 +201,14 @@ export default function HomeScreen() {
             snapToInterval={promoWidth + Spacing.md}
             decelerationRate="fast"
             contentContainerStyle={styles.promoRow}>
-            {promotions.map((promo) => (
+            {promotions.map((promo) => {
+              // Banners find their category by name, so no database id is hard-coded.
+              const promoCategory = categories.find((item) => item.name === promo.categoryName);
+              if (!promoCategory) return null;
+              return (
               <Pressable
                 key={promo.id}
-                onPress={() => openCategory(promo.categoryId)}
+                onPress={() => openCategory(promoCategory.id)}
                 accessibilityRole="button"
                 accessibilityLabel={promo.cta}
                 style={({ pressed }) => [
@@ -166,7 +227,8 @@ export default function HomeScreen() {
                 </View>
                 <Image source={{ uri: promo.image }} style={styles.promoImage} resizeMode="cover" />
               </Pressable>
-            ))}
+              );
+            })}
           </ScrollView>
 
           {/* Shop by Category */}
@@ -175,16 +237,35 @@ export default function HomeScreen() {
               title="Shop by Category"
               subtitle="From lecture-ready stationery to late-night hostel snacks — everything a student needs between classes."
             />
-            <View style={styles.categoryGrid}>
-              {categories.map((category, index) => (
-                <CategoryCard
-                  key={category.id}
-                  category={category}
-                  onPress={handleCategoryPress}
-                  tint={TileTints[index % TileTints.length]}
-                />
-              ))}
-            </View>
+            {loading ? (
+              <View style={styles.stateBox} accessibilityLiveRegion="polite">
+                <ActivityIndicator color={Colors.brand} />
+                <Text style={styles.stateBody}>Loading categories…</Text>
+              </View>
+            ) : loadError ? (
+              <View style={[styles.stateBox, styles.stateBoxError]} accessibilityRole="alert">
+                <Text style={styles.stateTitle}>Couldn’t load categories</Text>
+                <Text style={styles.stateBody}>{loadError}</Text>
+              </View>
+            ) : categories.length === 0 ? (
+              <View style={styles.stateBox}>
+                <Text style={styles.stateTitle}>No categories yet</Text>
+                <Text style={styles.stateBody}>
+                  The catalogue is empty right now. New categories show up here as soon as the store adds them.
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.categoryGrid}>
+                {categories.map((category, index) => (
+                  <CategoryCard
+                    key={category.id}
+                    category={category}
+                    onPress={handleCategoryPress}
+                    tint={TileTints[index % TileTints.length]}
+                  />
+                ))}
+              </View>
+            )}
           </View>
 
           {/* Campus bestsellers */}
@@ -481,6 +562,33 @@ const styles = StyleSheet.create({
   },
 
   // Bestsellers
+  // Loading, error and empty states for the category section
+  stateBox: {
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.xl,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: Radius.lg,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  stateBoxError: {
+    backgroundColor: Colors.dangerSoft,
+    borderColor: Colors.danger,
+  },
+  stateTitle: {
+    color: Colors.text,
+    fontSize: FontSize.bodyLarge,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  stateBody: {
+    color: Colors.textMuted,
+    fontSize: FontSize.body,
+    lineHeight: 20,
+    textAlign: 'center',
+  },
   bestsellerRow: {
     paddingHorizontal: Spacing.lg,
     gap: Spacing.md,

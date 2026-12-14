@@ -127,3 +127,17 @@ Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreS
 **Change summary:** Made the catalogue publicly readable and not writable. `database/permissions.sql` revokes everything for `anon` and `authenticated`, grants `SELECT` only, keeps RLS on, and adds one `SELECT` policy per table. A Postman collection tests four reads and a guest PATCH. The guest PATCH is refused with `401` and the price stays the same. The write-up explains the difference between table exposure, operation privileges and row policies, and why only the publishable key is used in a client. The app is unchanged.
 
 **Demo script:** Show the project URL and the publishable key (not the secret key) → run the four GET requests in Postman → run the PATCH and show the 401 → run the GET again to show the price is unchanged → show the grants and policies queries.
+
+## Assignment 9 — Live categories
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-9`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-9) |
+| Screenshots | [Live categories](../demo/screenshots/A9-1-live-categories.png) · [Load error](../demo/screenshots/A9-2-load-error.png) · [Empty catalogue](../demo/screenshots/A9-3-empty-catalogue.png) · [Missing settings](../demo/screenshots/A9-4-missing-config.png) |
+| Demo (30–60 s) | _add link_ |
+| Test evidence | [docs/evidence/A9-live-categories.md](evidence/A9-live-categories.md) |
+
+**Change summary:** Installed `@supabase/supabase-js` and added `utils/supabase.ts`, which reads the project URL and **publishable** key from `.env` (`.env.example` has blank placeholders, and `.env` is ignored). Moved `Category` to `src/types/category.ts` and converted database ids to strings. Home now loads categories with `useState` and `useEffect` once per mount, selects `id, name, image`, and ignores late answers after cleanup. It shows loading, error and empty states, and a readable message when the settings are missing. The reusable `CategoryCard` grid, search preview, clear button, tabs and navigation still work. **Limitation:** the category screen keeps its local products until Assignment 10, and its local ids are aligned with the database ids.
+
+**Demo script:** Open Home and show the categories loading from Supabase → edit a category name in the Table Editor and reload to show the change → search and clear → open a category and go back → show the readable message when `.env` is blank.
+

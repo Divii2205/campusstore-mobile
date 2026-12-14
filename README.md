@@ -34,7 +34,7 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
 | **Product type** | A browsing app, with no checkout. **ADD** shows a "cart coming soon" message for the product. |
 | **Audience** | Students on North Campus |
 | **Platforms** | Android and iOS through Expo Go or a native build. Web is supported for previews. |
-| **Data** | Local, typed catalogs. There is no network backend. |
+| **Data** | Categories load live from Supabase. Products are still local until Assignment 10. |
 | **Status** | `v1.0.0` — all 5 milestones delivered (see [Releases](#releases--submissions)) |
 
 ## Features
@@ -43,6 +43,7 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
 | --- | --- |
 | 🏠 **Home** | A branded header with the pickup location and pickup time (ETA). A sticky search bar. A swipeable row of promo banners. A 3-column category grid. A "Campus bestsellers" strip. |
 | 🔎 **Search** | A controlled input with an inline clear (✕) button that appears only while there is text. A live "Searching for: …" preview of the trimmed query. |
+| ☁️ **Live categories** | Home loads its categories from Supabase, with clear loading, error and empty states. A missing `.env` shows a readable message. |
 | 🗂️ **Categories** | One dynamic route, `/category/[id]`. Category chips let you switch categories without leaving the screen. A header shows the item count. |
 | 🛍️ **Catalog** | A two-column `FlatList` of reusable product cards. Each card shows the image, name, pack size, `₹` price and **ADD**. |
 | 🧭 **Edge cases** | A valid category with no products shows a *Restocking soon* state. An unknown id shows a separate *404 · Category not found* screen. |
@@ -81,8 +82,23 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
 git clone https://github.com/Divii2205/campusstore-mobile.git
 cd campusstore-mobile
 npm install
+cp .env.example .env     # then fill in your own Supabase values (see below)
 npx expo start
 ```
+
+### Connect to Supabase
+
+The app reads its categories from your own Supabase project.
+
+| Step | What to do |
+| --- | --- |
+| 1 | Create a Supabase project and run `database/schema.sql`, `database/seed.sql` and `database/permissions.sql` in the SQL Editor |
+| 2 | Copy `.env.example` to `.env` |
+| 3 | Set `EXPO_PUBLIC_SUPABASE_URL` to your project URL |
+| 4 | Set `EXPO_PUBLIC_SUPABASE_KEY` to your **publishable** key (starts with `sb_publishable_`) |
+| 5 | Restart Expo. The settings are read when the app starts. |
+
+Never put the secret key or the database password in `.env`. If the settings are missing, Home shows a message that says what to add.
 
 When the dev server is running, use one of these:
 
@@ -148,10 +164,14 @@ campusstore-mobile/
 │   │   ├── SearchIcon.tsx
 │   │   └── app-tabs(.web).tsx
 │   ├── constants/theme.ts      Design tokens: colour, spacing, radius, type, elevation
+│   ├── types/category.ts       Category type shared by Home and the card
 │   └── data/                   Typed local catalogs
 │       ├── categories.ts
 │       ├── products.ts
 │       └── promotions.ts
+├── database/                   SQL: schema, seed, queries, permissions
+├── utils/supabase.ts           Supabase client (publishable key only)
+├── .env.example                Blank settings to copy into .env
 ├── CHANGELOG.md
 └── README.md
 ```
@@ -202,7 +222,12 @@ All visual values come from `src/constants/theme.ts`. No screen hard-codes colou
 
 ## Backend
 
-The catalogue is moving from bundled arrays to a hosted PostgreSQL database on [Supabase](https://supabase.com/). The app still reads its local arrays until Assignment 9, so nothing changes on screen yet.
+The catalogue is moving from bundled arrays to a hosted PostgreSQL database on [Supabase](https://supabase.com/). Migration status:
+
+| Part | Source today |
+| --- | --- |
+| Home categories | **Supabase** (live) |
+| Category screen and products | Local data, temporarily. Assignment 10 moves them to Supabase. |
 
 ### Database relationship
 
@@ -251,7 +276,7 @@ The catalogue is public to read. Nobody using the public API can change it.
 - A guest PATCH of a product price is refused with `401 · permission denied for table products`, and the price stays the same.
 - Test it yourself: import [the Postman collection](docs/postman/CampusStore-Data-API.postman_collection.json) and fill in `project_url` and `publishable_key`.
 
-Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/evidence/A7-seed-and-queries.md) · [A8 Data API security](docs/evidence/A8-data-api.md).
+Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/evidence/A7-seed-and-queries.md) · [A8 Data API security](docs/evidence/A8-data-api.md) · [A9 live categories](docs/evidence/A9-live-categories.md).
 
 ## Quality
 
@@ -289,6 +314,7 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A6 · Database schema | [`assignment-6`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-6) | Supabase project, `category` and `products` tables, keys, constraints, RLS on | _add link_ |
 | A7 · Seed and queries | [`assignment-7`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-7) | 6 categories and 15+ products loaded by SQL, 7 query exercises, one targeted update | _add link_ |
 | A8 · Data API security | [`assignment-8`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-8) | Read-only grants, RLS read policies, Postman checks, denied guest write | _add link_ |
+| A9 · Live categories | [`assignment-9`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-9) | Supabase SDK, `.env`, live Home categories with loading, error and empty states | _add link_ |
 
 ## License
 

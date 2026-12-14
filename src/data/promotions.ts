@@ -1,7 +1,7 @@
 export type Promotion = {
   id: string;
-  /** Category the banner opens. Must match a Category.id. */
-  categoryId: string;
+  /** Name of the category the banner opens. Home looks up its id in the loaded categories. */
+  categoryName: string;
   eyebrow: string;
   title: string;
   cta: string;
@@ -12,7 +12,7 @@ export type Promotion = {
 export const promotions: Promotion[] = [
   {
     id: 'promo-exam',
-    categoryId: 'stationery',
+    categoryName: 'Stationery',
     eyebrow: 'MID-SEM READY',
     title: 'Notebooks, pens & clipboards for exam week',
     cta: 'Shop stationery',
@@ -22,7 +22,7 @@ export const promotions: Promotion[] = [
   },
   {
     id: 'promo-snacks',
-    categoryId: 'snacks',
+    categoryName: 'Snacks & Treats',
     eyebrow: 'LATE-NIGHT CRAVINGS',
     title: 'Hostel snacks restocked every evening',
     cta: 'Shop snacks',
@@ -32,7 +32,7 @@ export const promotions: Promotion[] = [
   },
   {
     id: 'promo-room',
-    categoryId: 'room-essentials',
+    categoryName: 'Room Essentials',
     eyebrow: 'NEW SEMESTER',
     title: 'Make your hostel room feel like home',
     cta: 'Shop room essentials',
