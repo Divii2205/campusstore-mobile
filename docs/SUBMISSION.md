@@ -141,3 +141,16 @@ Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreS
 
 **Demo script:** Open Home and show the categories loading from Supabase → edit a category name in the Table Editor and reload to show the change → search and clear → open a category and go back → show the readable message when `.env` is blank.
 
+## Assignment 10 — Live product catalogue
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-10`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-10) |
+| Screenshots | [Category products](../demo/screenshots/A10-1-category-products.png) · [Odd-count grid](../demo/screenshots/A10-2-odd-count-grid.png) · [Category not found](../demo/screenshots/A10-3-not-found.png) · [Request error](../demo/screenshots/A10-4-request-error.png) · [Empty category](../demo/screenshots/A10-5-empty-category.png) |
+| Demo (30–60 s) | _add link_ |
+| Test evidence | [docs/evidence/A10-live-products.md](evidence/A10-live-products.md) |
+
+**Change summary:** Moved `Product` to `src/types/product.ts` and renamed `categoryId` to `category_id`. The category screen reads the route id and asks Supabase for the category (`eq` + `maybeSingle`) and its products (`eq` on `category_id`) together with `Promise.all`. It fetches again when the id changes and ignores answers for old ids. Loading, request error, valid empty category and category not found are four different views. Ids become strings and `price` a number. The reusable `ProductCard` and two-column `FlatList` stay, with a layout-only empty cell so an odd last card keeps its width. The local catalogue files and the bestsellers strip (which used them) are removed. **ADD** is still a placeholder alert. The README now covers the architecture, schema relationship, setup, security model, test scenarios and screenshots.
+
+**Demo script:** Home → open a category and show its products → switch with the chips → press Back → open *Exam Kits* for the empty message → open `/category/9999` for *Category not found* → tap ADD → in the Table Editor change a product's price or image, then reopen its category to show the update.
+

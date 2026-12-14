@@ -2,6 +2,8 @@
 
 This document lists the checks that run before every tagged milestone and the most recent results.
 
+> **Note:** TC-01 to TC-16 were first written for the local-data build (A1–A5). Since Assignment 10 the same screens read from Supabase. The live results are in section 4.
+
 ## 1. Static checks
 
 | Check | Command | Expected |
@@ -21,7 +23,7 @@ This document lists the checks that run before every tagged milestone and the mo
 | TC-05 | Search | Type only spaces | ✕ is shown and no preview appears |
 | TC-06 | Navigation | Tap each of the 6 category tiles | `/category/<id>` opens with the matching title |
 | TC-07 | Navigation | Open a category, then press back | You return to Home |
-| TC-08 | Filtering | Open *Study Gear* | Only the backpack, calculator and headphones are listed |
+| TC-08 | Filtering | Open *Study Gear* | Only its own products are listed (4 in the live data) |
 | TC-09 | Catalog | Open any stocked category | Two cards per row. An odd last card keeps half width |
 | TC-10 | Catalog | Tap a category chip | The list switches to that category in place |
 | TC-11 | ADD | Tap **ADD** on a product | An alert names that product and says the cart is coming soon. No counter appears |
@@ -42,3 +44,23 @@ Run against the `assignment-5` build in a phone-size browser (390 × 844 at 2×)
 | Console errors | None |
 
 Run the manual cases on a physical device in Expo Go before recording each demo.
+
+## 4. Week 3 live-data checks (A9 and A10)
+
+These run against the real Supabase project in a phone-size browser (390 × 844). The scripts read the database themselves and compare it with what is on screen. The error, empty and slow cases use a controlled response, so the database is not changed.
+
+| Area | Checks | Result | Evidence |
+| --- | --- | --- | --- |
+| Home categories (A9) | Live rows, search preview, navigation with database ids, promo banners, loading, empty, error, network failure, missing settings | ✅ 16 / 16 | [A9 evidence](evidence/A9-live-categories.md) |
+| Category products (A10) | Each category shows only its own products, counts, empty category, server-side filter, equal widths for odd and even counts, not found, request error, loading, chip switching, late answers | ✅ 29 / 29 | [A10 evidence](evidence/A10-live-products.md) |
+| Database rules (A6–A8) | Constraints, seed counts, queries, read-only grants, denied guest write | ✅ Passing | [A6](evidence/A6-schema.md) · [A7](evidence/A7-seed-and-queries.md) · [A8](evidence/A8-data-api.md) |
+
+Static checks for the final build:
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | ✅ No errors |
+| `npm run lint` | ✅ No errors or warnings |
+
+Still manual on a device: the **ADD** alert (`Alert` does nothing on the web preview).
+

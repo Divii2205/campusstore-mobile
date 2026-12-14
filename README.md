@@ -34,19 +34,19 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
 | **Product type** | A browsing app, with no checkout. **ADD** shows a "cart coming soon" message for the product. |
 | **Audience** | Students on North Campus |
 | **Platforms** | Android and iOS through Expo Go or a native build. Web is supported for previews. |
-| **Data** | Categories load live from Supabase. Products are still local until Assignment 10. |
-| **Status** | `v1.0.0` — all 5 milestones delivered (see [Releases](#releases--submissions)) |
+| **Data** | Live from a Supabase (PostgreSQL) backend. The public API is read-only. |
+| **Status** | All 10 milestones delivered (see [Releases](#releases--submissions)) |
 
 ## Features
 
 | Area | What it does |
 | --- | --- |
-| 🏠 **Home** | A branded header with the pickup location and pickup time (ETA). A sticky search bar. A swipeable row of promo banners. A 3-column category grid. A "Campus bestsellers" strip. |
+| 🏠 **Home** | A branded header with the pickup location and pickup time (ETA). A sticky search bar. A swipeable row of promo banners. A 3-column category grid that loads from Supabase. |
 | 🔎 **Search** | A controlled input with an inline clear (✕) button that appears only while there is text. A live "Searching for: …" preview of the trimmed query. |
-| ☁️ **Live categories** | Home loads its categories from Supabase, with clear loading, error and empty states. A missing `.env` shows a readable message. |
+| ☁️ **Live catalogue** | Categories and products load from Supabase. Home and the category screen each have loading, error and empty views. A missing `.env` shows a readable message. |
 | 🗂️ **Categories** | One dynamic route, `/category/[id]`. Category chips let you switch categories without leaving the screen. A header shows the item count. |
-| 🛍️ **Catalog** | A two-column `FlatList` of reusable product cards. Each card shows the image, name, pack size, `₹` price and **ADD**. |
-| 🧭 **Edge cases** | A valid category with no products shows a *Restocking soon* state. An unknown id shows a separate *404 · Category not found* screen. |
+| 🛍️ **Catalog** | A two-column `FlatList` of reusable product cards filled from the database. Each card shows the image, name, pack size, `₹` price and **ADD**. An odd count keeps every card the same width. |
+| 🧭 **Edge cases** | Four different views: loading, a request error, a valid empty category (*Restocking soon*) and *404 · Category not found* for an unknown id. |
 | 🖼️ **Image fallback** | If a remote image fails to load, the card shows the item's initial instead of a broken image. |
 | ℹ️ **Explore** | Store timings with an open/closed status, 3 pickup points with walking times, and how the service works. |
 | 🎨 **Brand** | A custom app icon, adaptive Android icon, splash screen and favicon. A single token-based design system. |
@@ -123,9 +123,11 @@ When the dev server is running, use one of these:
 ```text
 Root Stack ─ src/app/_layout.tsx
 ├── (tabs) ─ native tab navigator ─ src/app/(tabs)/_layout.tsx
-│   ├── Home      /           search · promos · category grid · bestsellers
+│   ├── Home      /           search · promos · live category grid
 │   └── Explore   /explore    timings · pickup points · how it works
 └── category/[id]             pushed above the tabs; back returns to Home
+        ├── loading                  →  spinner
+        ├── request failed           →  error view  ("Couldn’t load this category")
         ├── id found, products > 0   →  two-column FlatList of ProductCards
         ├── id found, products = 0   →  ListEmptyComponent  ("Restocking soon")
         └── id not found             →  404 view  ("Category not found")
@@ -135,8 +137,10 @@ Root Stack ─ src/app/_layout.tsx
 | --- | --- |
 | Open a category | `router.push({ pathname: '/category/[id]', params: { id: category.id } })` |
 | Read the route parameter | `const { id } = useLocalSearchParams<{ id: string }>()` |
-| Look up the category | `categories.find((item) => item.id === id)` |
-| Select its products | `products.filter((product) => product.categoryId === id)` |
+| Get the category | `supabase.from('category').select(...).eq('id', id).maybeSingle()` |
+| Get its products | `supabase.from('products').select(...).eq('category_id', id)` |
+| Run both together | `Promise.all([categoryRequest, productsRequest])` |
+| Fetch again for a new id | The effect depends on `[id]` |
 | Header title | `category?.name ?? 'Category'` |
 | Switch category in place | `router.setParams({ id })` from the category chips |
 
@@ -148,7 +152,9 @@ campusstore-mobile/
 ├── docs/
 │   ├── assets/                 README imagery (hero, screenshots)
 │   ├── SUBMISSION.md           Submission record for each milestone
-│   └── TESTING.md              QA test plan and latest results
+│   ├── TESTING.md              QA test plan and latest results
+│   ├── evidence/               Test evidence for each Week 3 milestone
+│   └── postman/                Postman collection for the Data API checks
 ├── src/
 │   ├── app/                    Routes (Expo Router, file-based)
 │   │   ├── _layout.tsx         Root Stack
@@ -164,11 +170,8 @@ campusstore-mobile/
 │   │   ├── SearchIcon.tsx
 │   │   └── app-tabs(.web).tsx
 │   ├── constants/theme.ts      Design tokens: colour, spacing, radius, type, elevation
-│   ├── types/category.ts       Category type shared by Home and the card
-│   └── data/                   Typed local catalogs
-│       ├── categories.ts
-│       ├── products.ts
-│       └── promotions.ts
+│   ├── types/                  category.ts · product.ts
+│   └── data/promotions.ts      Promo banner content (not catalogue data)
 ├── database/                   SQL: schema, seed, queries, permissions
 ├── utils/supabase.ts           Supabase client (publishable key only)
 ├── .env.example                Blank settings to copy into .env
@@ -179,26 +182,30 @@ campusstore-mobile/
 ### Data model
 
 ```ts
+// src/types/category.ts
 export type Category = {
-  id: string;
+  id: string;   // database id, converted to a string
   name: string;
   image: string;
 };
 
+// src/types/product.ts
 export type Product = {
   id: string;
-  categoryId: string; // foreign key → Category.id
   name: string;
-  price: number;      // rupees, numeric; "₹" is added in the UI
-  quantity: string;   // pack size, e.g. "Pack of 5", "750 ml"
   image: string;
+  category_id: string; // foreign key → category.id
+  quantity: string;    // pack size, e.g. "Pack of 5", "750 ml"
+  price: number;       // rupees, numeric; "₹" is added in the UI
 };
 ```
 
-| Catalog | Count | Notes |
+The database returns numeric ids. The app converts them to strings once, when it stores the rows, and converts `price` to a number.
+
+| Catalogue | Count | Notes |
 | --- | --- | --- |
 | Categories | 6 | Stationery, Snacks & Treats, Study Gear, Bottles & Mugs, Room Essentials, Exam Kits |
-| Products | 15 | 3 in each stocked category. Every `categoryId` points to a real category. |
+| Products | 16 | 15 from `seed.sql` and 1 added by hand. Every product points to a real category. |
 | Empty category | 1 | *Exam Kits* has no products on purpose, to show the empty state |
 
 ### Component contracts
@@ -222,12 +229,13 @@ All visual values come from `src/constants/theme.ts`. No screen hard-codes colou
 
 ## Backend
 
-The catalogue is moving from bundled arrays to a hosted PostgreSQL database on [Supabase](https://supabase.com/). Migration status:
+The catalogue lives in a hosted PostgreSQL database on [Supabase](https://supabase.com/). The app has no local catalogue data. Every category and product comes from the database.
 
-| Part | Source today |
+| Part | Source |
 | --- | --- |
-| Home categories | **Supabase** (live) |
-| Category screen and products | Local data, temporarily. Assignment 10 moves them to Supabase. |
+| Home categories | Supabase |
+| Category details and products | Supabase |
+| Promo banners | Static content in the app. Each one finds its category by name. |
 
 ### Database relationship
 
@@ -272,11 +280,11 @@ The catalogue is public to read. Nobody using the public API can change it.
 | RLS policies | Which rows may the role see? | One `SELECT` policy per table. No write policies. |
 
 - The app uses the **publishable key** only. It is safe in the app because it only identifies the project.
-- The **secret key** and the **database password** never go in the app or in git. `.env` is ignored, and `.env.example` will hold blank placeholders.
+- The **secret key** and the **database password** never go in the app or in git. `.env` is ignored, and `.env.example` holds blank placeholders.
 - A guest PATCH of a product price is refused with `401 · permission denied for table products`, and the price stays the same.
 - Test it yourself: import [the Postman collection](docs/postman/CampusStore-Data-API.postman_collection.json) and fill in `project_url` and `publishable_key`.
 
-Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/evidence/A7-seed-and-queries.md) · [A8 Data API security](docs/evidence/A8-data-api.md) · [A9 live categories](docs/evidence/A9-live-categories.md).
+Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/evidence/A7-seed-and-queries.md) · [A8 Data API security](docs/evidence/A8-data-api.md) · [A9 live categories](docs/evidence/A9-live-categories.md) · [A10 live products](docs/evidence/A10-live-products.md).
 
 ## Quality
 
@@ -285,19 +293,40 @@ Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/
 | Type safety | `npx tsc --noEmit` | ✅ Passing |
 | Lint | `npm run lint` | ✅ Passing |
 | Android bundle | `npx expo export --platform android` | ✅ Builds |
-| UI flows (phone-size browser, 390 × 844) | Scripted; see [docs/TESTING.md](docs/TESTING.md) | ✅ 17 / 17 passing |
+| UI flows, local data (A1–A5) | Scripted; see [docs/TESTING.md](docs/TESTING.md) | ✅ 17 / 17 passing |
+| Live Home categories (A9) | Scripted, real Supabase project | ✅ 16 / 16 passing |
+| Live category products (A10) | Scripted, real Supabase project | ✅ 29 / 29 passing |
+| Database rules (A6–A8) | SQL checks and Postman; see [docs/evidence](docs/evidence/) | ✅ Passing |
+
+### Test scenarios
+
+| Scenario | Expected result |
+| --- | --- |
+| Open each category | Only that category's products show, and the header count matches |
+| Open a category with no products | "Restocking soon" |
+| Open `/category/9999` | "Category not found" |
+| Turn off the network, then open a category | A readable error, not a crash |
+| Switch categories with the chips, then press Back | The right products show and Back works |
+| Odd number of products | All cards are the same width and the count is correct |
+| Tap **ADD** | A product-specific placeholder alert. Nothing is saved. |
+| Change a product in the Table Editor, then reopen its category | The change shows without a code change |
+
+### Known limitations
+
+- Product photos are Unsplash links. If the network or a link fails, the card shows the item's initial.
+- The web preview does not show `Alert`, so the **ADD** alert needs a phone or emulator.
 
 ### Scope
 
-The project stays within the course syllabus (Class 1 and Class 2). These are out of scope on purpose:
+The project stays within the course syllabus (Weeks 1 to 3). These are out of scope on purpose:
 
-- authentication
-- network APIs or a backend
-- persistence (AsyncStorage or databases)
-- global state (Redux or Context)
-- cart or quantity state
+- authentication and user accounts
+- storage uploads and realtime updates
+- a custom backend server
+- Context API or Redux, and any cart state or counters
+- persistence on the device
 - payments or checkout
-- animations
+- a real product search screen
 - third-party UI libraries
 
 ## Releases & submissions
@@ -315,6 +344,7 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A7 · Seed and queries | [`assignment-7`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-7) | 6 categories and 15+ products loaded by SQL, 7 query exercises, one targeted update | _add link_ |
 | A8 · Data API security | [`assignment-8`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-8) | Read-only grants, RLS read policies, Postman checks, denied guest write | _add link_ |
 | A9 · Live categories | [`assignment-9`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-9) | Supabase SDK, `.env`, live Home categories with loading, error and empty states | _add link_ |
+| A10 · Live products | [`assignment-10`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-10) | Server-filtered products with `eq`, `maybeSingle` and `Promise.all`; five distinct views; odd-count grid fix; local data removed | _add link_ |
 
 ## License
 

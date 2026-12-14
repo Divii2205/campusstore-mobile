@@ -1,20 +1,147 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
 import { Colors, FontSize, Radius, Shadow, Spacing } from '@/constants/theme';
-import { categories } from '@/data/categories';
-import { products, type Product } from '@/data/products';
+import type { Category } from '@/types/category';
+import type { Product } from '@/types/product';
+
+import { supabase, supabaseConfigError } from '../../../utils/supabase';
+
+/** Rows as the API returns them: ids are numbers and price is numeric. */
+type CategoryRow = { id: number; name: string; image: string };
+type ProductRow = {
+  id: number;
+  name: string;
+  image: string;
+  category_id: number;
+  quantity: string;
+  price: number | string;
+};
+
+/** An empty cell that only exists in the layout. It is never a database product. */
+type SpacerRow = { id: string; spacer: true };
+type GridRow = Product | SpacerRow;
+const SPACER: SpacerRow = { id: '__layout-spacer__', spacer: true };
+
+/** What one request finished with, for one route id. */
+type LoadResult = {
+  forId: string;
+  category: Category | null;
+  products: Product[];
+  error: string | null;
+};
+const EMPTY_PRODUCTS: Product[] = [];
+
+/** Turns a technical network error into a sentence a student can understand. */
+function readableError(message: string): string {
+  if (/failed to fetch|network request failed|networkerror|load failed/i.test(message)) {
+    return 'We could not reach the server. Check your internet connection and try again.';
+  }
+  return message;
+}
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
 
-  // find: exactly one category matches the route id (or none for an invalid id).
-  const category = categories.find((item) => item.id === id);
-  // filter: every product linked to this category through categoryId.
-  const categoryProducts = products.filter((product) => product.categoryId === id);
+  // The answer for one route id. It is tagged with that id, so an answer for an
+  // old id is never shown under a new one. This also resets the screen on every id change.
+  const [result, setResult] = useState<LoadResult | null>(null);
+  // Used only for the quick-switch chips. If this fails the chips are simply hidden.
+  const [allCategories, setAllCategories] = useState<Category[]>([]);
+
+  // Only a plain number can be a real id. Anything else is "not found", with no request.
+  const validId = typeof id === 'string' && /^\d+$/.test(id);
+  const loading = !supabaseConfigError && validId && result?.forId !== id;
+  const loadError = supabaseConfigError ?? (result?.forId === id ? result.error : null);
+  const category = result?.forId === id ? result.category : null;
+  const products = result?.forId === id ? result.products : EMPTY_PRODUCTS;
+
+  // Category chips: loaded once.
+  useEffect(() => {
+    let active = true;
+    async function loadChips() {
+      if (!supabase) return;
+      try {
+        const { data } = await supabase.from('category').select('id, name, image').order('id');
+        if (!active || !data) return;
+        const rows = data as CategoryRow[];
+        setAllCategories(rows.map((row) => ({ id: String(row.id), name: row.name, image: row.image })));
+      } catch {
+        // Chips are optional. The screen works without them.
+      }
+    }
+    loadChips();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Fetch this category and its products. Runs again whenever the route id changes.
+  useEffect(() => {
+    const client = supabase;
+    if (!client || typeof id !== 'string' || !/^\d+$/.test(id)) return;
+    const categoryId = id;
+    let active = true;
+
+    async function load() {
+      try {
+        // The two requests do not depend on each other, so they run together.
+        const [categoryResult, productsResult] = await Promise.all([
+          client!.from('category').select('id, name, image').eq('id', categoryId).maybeSingle(),
+          client!
+            .from('products')
+            .select('id, name, image, category_id, quantity, price')
+            .eq('category_id', categoryId)
+            .order('id'),
+        ]);
+        if (!active) return; // a newer id replaced this one
+        const failure = categoryResult.error ?? productsResult.error;
+        if (failure) {
+          setResult({ forId: categoryId, category: null, products: [], error: readableError(failure.message) });
+          return;
+        }
+        const categoryRow = categoryResult.data as CategoryRow | null;
+        const rows = (productsResult.data ?? []) as ProductRow[];
+        setResult({
+          forId: categoryId,
+          error: null,
+          category: categoryRow
+            ? { id: String(categoryRow.id), name: categoryRow.name, image: categoryRow.image }
+            : null,
+          products: rows.map((row) => ({
+            id: String(row.id),
+            name: row.name,
+            image: row.image,
+            category_id: String(row.category_id),
+            quantity: row.quantity,
+            price: Number(row.price),
+          })),
+        });
+      } catch (err) {
+        if (!active) return;
+        const message = err instanceof Error ? err.message : 'Something went wrong while loading this category.';
+        setResult({ forId: categoryId, category: null, products: [], error: readableError(message) });
+      }
+    }
+
+    load();
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
   const handleAdd = (product: Product) => {
     Alert.alert('Coming soon', `${product.name} — the cart is coming soon!`);
@@ -28,33 +155,80 @@ export default function CategoryScreen() {
     }
   };
 
-  return (
-    <>
-      {/* Title falls back to "Category" when the id does not match any category. */}
-      <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
+  // With an odd number of products, one empty cell keeps the last card the same width as the others.
+  const gridData: GridRow[] = products.length % 2 === 1 ? [...products, SPACER] : products;
 
-      {category ? (
-        <SafeAreaView style={styles.screen} edges={['left', 'right', 'bottom']}>
-          <FlatList
-            data={categoryProducts}
-            keyExtractor={(item) => item.id}
-            numColumns={2}
-            renderItem={({ item }) => (
+  const renderView = () => {
+    if (loading) {
+      return (
+        <View style={styles.centerState} accessibilityLiveRegion="polite">
+          <ActivityIndicator color={Colors.brand} size="large" />
+          <Text style={styles.centerBody}>Loading products…</Text>
+        </View>
+      );
+    }
+
+    if (loadError) {
+      return (
+        <View style={styles.notFound} accessibilityRole="alert">
+          <Text style={styles.errorTitle}>Couldn’t load this category</Text>
+          <Text style={styles.notFoundBody}>{loadError}</Text>
+          <Pressable
+            onPress={goHome}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
+            <Text style={styles.primaryButtonText}>Back to Home</Text>
+          </Pressable>
+        </View>
+      );
+    }
+
+    if (!category) {
+      return (
+        <View style={styles.notFound}>
+          <Text style={styles.notFoundCode}>404</Text>
+          <Text style={styles.notFoundTitle}>Category not found</Text>
+          <Text style={styles.notFoundBody}>
+            We couldn’t find a category with the id “{id ?? 'unknown'}”. The link may be broken
+            or the category may have been removed.
+          </Text>
+          <Pressable
+            onPress={goHome}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
+            <Text style={styles.primaryButtonText}>Back to Home</Text>
+          </Pressable>
+        </View>
+      );
+    }
+
+    return (
+      <SafeAreaView style={styles.screen} edges={['left', 'right', 'bottom']}>
+        <FlatList
+          data={gridData}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          renderItem={({ item }) =>
+            'spacer' in item ? (
+              <View style={styles.gridItem} />
+            ) : (
               <View style={styles.gridItem}>
                 <ProductCard product={item} onAdd={handleAdd} />
               </View>
-            )}
-            columnWrapperStyle={styles.columnWrapper}
-            contentContainerStyle={styles.listContent}
-            showsVerticalScrollIndicator={false}
-            ListHeaderComponent={
-              <View style={styles.listHeader}>
-                {/* Quick switch between categories without going back to Home */}
+            )
+          }
+          columnWrapperStyle={styles.columnWrapper}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <View style={styles.listHeader}>
+              {/* Quick switch between categories without going back to Home */}
+              {allCategories.length > 0 && (
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={styles.chipRow}>
-                  {categories.map((item) => {
+                  {allCategories.map((item) => {
                     const isActive = item.id === category.id;
                     return (
                       <Pressable
@@ -70,59 +244,51 @@ export default function CategoryScreen() {
                     );
                   })}
                 </ScrollView>
+              )}
 
-                <View style={styles.titleRow}>
-                  <View style={styles.titleGroup}>
-                    <Text style={styles.categoryName}>{category.name}</Text>
-                    <Text style={styles.pickupLine}>
-                      Ready for pickup at the Student Activity Centre
-                    </Text>
-                  </View>
-                  <View style={styles.countBadge}>
-                    <Text style={styles.countValue}>{categoryProducts.length}</Text>
-                    <Text style={styles.countLabel}>
-                      {categoryProducts.length === 1 ? 'item' : 'items'}
-                    </Text>
-                  </View>
+              <View style={styles.titleRow}>
+                <View style={styles.titleGroup}>
+                  <Text style={styles.categoryName}>{category.name}</Text>
+                  <Text style={styles.pickupLine}>
+                    Ready for pickup at the Student Activity Centre
+                  </Text>
+                </View>
+                {/* Counts real products only, never the layout cell */}
+                <View style={styles.countBadge}>
+                  <Text style={styles.countValue}>{products.length}</Text>
+                  <Text style={styles.countLabel}>{products.length === 1 ? 'item' : 'items'}</Text>
                 </View>
               </View>
-            }
-            ListEmptyComponent={
-              <View style={styles.emptyState}>
-                <View style={styles.emptyIllustration}>
-                  <Text style={styles.emptyEmoji}>📦</Text>
-                </View>
-                <Text style={styles.emptyTitle}>Restocking soon</Text>
-                <Text style={styles.emptyBody}>
-                  {category.name} is on its way to the shelves. Nothing is available in this
-                  category right now — check back in a day or two.
-                </Text>
-                <Pressable
-                  onPress={goHome}
-                  accessibilityRole="button"
-                  style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}>
-                  <Text style={styles.secondaryButtonText}>Browse other categories</Text>
-                </Pressable>
+            </View>
+          }
+          ListEmptyComponent={
+            <View style={styles.emptyState}>
+              <View style={styles.emptyIllustration}>
+                <Text style={styles.emptyEmoji}>📦</Text>
               </View>
-            }
-          />
-        </SafeAreaView>
-      ) : (
-        <View style={styles.notFound}>
-          <Text style={styles.notFoundCode}>404</Text>
-          <Text style={styles.notFoundTitle}>Category not found</Text>
-          <Text style={styles.notFoundBody}>
-            We couldn’t find a category with the id “{id ?? 'unknown'}”. The link may be broken
-            or the category may have been removed.
-          </Text>
-          <Pressable
-            onPress={goHome}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
-            <Text style={styles.primaryButtonText}>Back to Home</Text>
-          </Pressable>
-        </View>
-      )}
+              <Text style={styles.emptyTitle}>Restocking soon</Text>
+              <Text style={styles.emptyBody}>
+                {category.name} is on its way to the shelves. Nothing is available in this
+                category right now — check back in a day or two.
+              </Text>
+              <Pressable
+                onPress={goHome}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}>
+                <Text style={styles.secondaryButtonText}>Browse other categories</Text>
+              </Pressable>
+            </View>
+          }
+        />
+      </SafeAreaView>
+    );
+  };
+
+  return (
+    <>
+      {/* Title falls back to "Category" until the category has loaded. */}
+      <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
+      {renderView()}
     </>
   );
 }
@@ -280,6 +446,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xxxl,
     gap: Spacing.sm,
     backgroundColor: Colors.surface,
+  },
+  centerState: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.md,
+    backgroundColor: Colors.background,
+  },
+  centerBody: {
+    color: Colors.textMuted,
+    fontSize: FontSize.body,
+  },
+  errorTitle: {
+    color: Colors.text,
+    fontSize: FontSize.heading,
+    fontWeight: '800',
+    textAlign: 'center',
   },
   notFoundCode: {
     color: Colors.danger,

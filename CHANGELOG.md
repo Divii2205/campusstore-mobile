@@ -2,6 +2,23 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-10] — Live product catalogue
+
+### Added
+- `src/types/product.ts` with `id`, `name`, `image`, `category_id`, `quantity` and a numeric `price`.
+- The category screen loads its category (`eq` + `maybeSingle`) and products (`eq` on `category_id`) from Supabase with `Promise.all`, and fetches again when the route id changes.
+- Four different views: loading, request error, valid empty category and category not found. Ids that are not numbers show *Category not found* without a request.
+- A layout-only empty grid cell so an odd last card keeps its width. The header count uses real products only.
+- `docs/evidence/A10-live-products.md` with 29 passing checks, plus README sections for the architecture, setup, security model and test scenarios.
+
+### Changed
+- `categoryId` is now `category_id` everywhere.
+- Category chips are loaded from Supabase.
+
+### Removed
+- `src/data/categories.ts` and `src/data/products.ts`, and every import of them.
+- The "Campus bestsellers" strip on Home, because it used the local product list.
+
 ## [assignment-9] — Live categories
 
 ### Added

@@ -2,8 +2,6 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
-  FlatList,
   Image,
   Pressable,
   ScrollView,
@@ -16,7 +14,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
-import ProductCard from '@/components/ProductCard';
 import SearchIcon from '@/components/SearchIcon';
 import SectionHeader from '@/components/SectionHeader';
 import {
@@ -28,15 +25,10 @@ import {
   Spacing,
   TileTints,
 } from '@/constants/theme';
-import { products, type Product } from '@/data/products';
 import { promotions } from '@/data/promotions';
 import type { Category } from '@/types/category';
 
 import { supabase, supabaseConfigError } from '../../../utils/supabase';
-
-/** Products highlighted in the "Campus bestsellers" strip. */
-const BESTSELLER_IDS = ['p-101', 'p-202', 'p-401', 'p-302', 'p-501', 'p-102'];
-const bestsellers = products.filter((product) => BESTSELLER_IDS.includes(product.id));
 
 const HIGHLIGHTS = [
   { id: 'pickup', title: '10 min', caption: 'Pickup between classes' },
@@ -114,10 +106,6 @@ export default function HomeScreen() {
   // Navigate to the single dynamic category screen with the tapped category's id.
   const handleCategoryPress = (category: Category) => {
     openCategory(category.id);
-  };
-
-  const handleAdd = (product: Product) => {
-    Alert.alert('Coming soon', `${product.name} — the cart is coming soon!`);
   };
 
   return (
@@ -267,23 +255,6 @@ export default function HomeScreen() {
               </View>
             )}
           </View>
-
-          {/* Campus bestsellers */}
-          <View style={styles.section}>
-            <SectionHeader title="Campus bestsellers" subtitle="What students are picking up this week" />
-          </View>
-          <FlatList
-            horizontal
-            data={bestsellers}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <View style={styles.bestsellerItem}>
-                <ProductCard product={item} onAdd={handleAdd} />
-              </View>
-            )}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.bestsellerRow}
-          />
 
           {/* Why CampusStore */}
           <View style={styles.section}>
@@ -588,14 +559,6 @@ const styles = StyleSheet.create({
     fontSize: FontSize.body,
     lineHeight: 20,
     textAlign: 'center',
-  },
-  bestsellerRow: {
-    paddingHorizontal: Spacing.lg,
-    gap: Spacing.md,
-    paddingBottom: Spacing.xs,
-  },
-  bestsellerItem: {
-    width: 156,
   },
 
   // Highlights
