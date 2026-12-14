@@ -134,7 +134,7 @@ Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreS
 | --- | --- |
 | Tag | [`assignment-9`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-9) |
 | Screenshots | [Live categories](../demo/screenshots/A9-1-live-categories.png) · [Load error](../demo/screenshots/A9-2-load-error.png) · [Empty catalogue](../demo/screenshots/A9-3-empty-catalogue.png) · [Missing settings](../demo/screenshots/A9-4-missing-config.png) |
-| Demo (30–60 s) | _add link_ |
+| Demo (30–60 s) | [demo/videos/A9-live-categories.mp4](../demo/videos/A9-live-categories.mp4) |
 | Test evidence | [docs/evidence/A9-live-categories.md](evidence/A9-live-categories.md) |
 
 **Change summary:** Installed `@supabase/supabase-js` and added `utils/supabase.ts`, which reads the project URL and **publishable** key from `.env` (`.env.example` has blank placeholders, and `.env` is ignored). Moved `Category` to `src/types/category.ts` and converted database ids to strings. Home now loads categories with `useState` and `useEffect` once per mount, selects `id, name, image`, and ignores late answers after cleanup. It shows loading, error and empty states, and a readable message when the settings are missing. The reusable `CategoryCard` grid, search preview, clear button, tabs and navigation still work. **Limitation:** the category screen keeps its local products until Assignment 10, and its local ids are aligned with the database ids.
@@ -147,7 +147,7 @@ Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreS
 | --- | --- |
 | Tag | [`assignment-10`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-10) |
 | Screenshots | [Category products](../demo/screenshots/A10-1-category-products.png) · [Odd-count grid](../demo/screenshots/A10-2-odd-count-grid.png) · [Category not found](../demo/screenshots/A10-3-not-found.png) · [Request error](../demo/screenshots/A10-4-request-error.png) · [Empty category](../demo/screenshots/A10-5-empty-category.png) |
-| Demo (30–60 s) | _add link_ |
+| Demo (30–60 s) | [demo/videos/A10-live-products.mp4](../demo/videos/A10-live-products.mp4) |
 | Test evidence | [docs/evidence/A10-live-products.md](evidence/A10-live-products.md) |
 
 **Change summary:** Moved `Product` to `src/types/product.ts` and renamed `categoryId` to `category_id`. The category screen reads the route id and asks Supabase for the category (`eq` + `maybeSingle`) and its products (`eq` on `category_id`) together with `Promise.all`. It fetches again when the id changes and ignores answers for old ids. Loading, request error, valid empty category and category not found are four different views. Ids become strings and `price` a number. The reusable `ProductCard` and two-column `FlatList` stay, with a layout-only empty cell so an odd last card keeps its width. The local catalogue files and the bestsellers strip (which used them) are removed. **ADD** is still a placeholder alert. The README now covers the architecture, schema relationship, setup, security model, test scenarios and screenshots.

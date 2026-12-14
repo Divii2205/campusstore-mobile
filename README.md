@@ -343,8 +343,8 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A6 · Database schema | [`assignment-6`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-6) | Supabase project, `category` and `products` tables, keys, constraints, RLS on | _add link_ |
 | A7 · Seed and queries | [`assignment-7`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-7) | 6 categories and 15+ products loaded by SQL, 7 query exercises, one targeted update | _add link_ |
 | A8 · Data API security | [`assignment-8`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-8) | Read-only grants, RLS read policies, Postman checks, denied guest write | _add link_ |
-| A9 · Live categories | [`assignment-9`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-9) | Supabase SDK, `.env`, live Home categories with loading, error and empty states | _add link_ |
-| A10 · Live products | [`assignment-10`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-10) | Server-filtered products with `eq`, `maybeSingle` and `Promise.all`; five distinct views; odd-count grid fix; local data removed | _add link_ |
+| A9 · Live categories | [`assignment-9`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-9) | Supabase SDK, `.env`, live Home categories with loading, error and empty states | [▶ Watch](demo/videos/A9-live-categories.mp4) |
+| A10 · Live products | [`assignment-10`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-10) | Server-filtered products with `eq`, `maybeSingle` and `Promise.all`; five distinct views; odd-count grid fix; local data removed | [▶ Watch](demo/videos/A10-live-products.mp4) |
 
 ## License
 
