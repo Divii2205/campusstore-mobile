@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "CampusStore Data API (read-only)",
+    "description": "Assignment 8 checks. Set the two collection variables first: project_url (https://<project-ref>.supabase.co) and publishable_key. Use the publishable key only. Never put a secret or service-role key here.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "project_url", "value": "" },
+    { "key": "publishable_key", "value": "" },
+    { "key": "category_id", "value": "1" },
+    { "key": "product_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. GET all categories",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{publishable_key}}" }],
+        "url": {
+          "raw": "{{project_url}}/rest/v1/category?select=id,name,image&order=id",
+          "host": ["{{project_url}}"],
+          "path": ["rest", "v1", "category"],
+          "query": [
+            { "key": "select", "value": "id,name,image" },
+            { "key": "order", "value": "id" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. GET all products",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{publishable_key}}" }],
+        "url": {
+          "raw": "{{project_url}}/rest/v1/products?select=id,name,image,quantity,price,category_id&order=id",
+          "host": ["{{project_url}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [
+            { "key": "select", "value": "id,name,image,quantity,price,category_id" },
+            { "key": "order", "value": "id" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. GET products of one category",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{publishable_key}}" }],
+        "url": {
+          "raw": "{{project_url}}/rest/v1/products?select=id,name,price,category_id&category_id=eq.{{category_id}}",
+          "host": ["{{project_url}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [
+            { "key": "select", "value": "id,name,price,category_id" },
+            { "key": "category_id", "value": "eq.{{category_id}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. GET products under 100, cheapest first",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{publishable_key}}" }],
+        "url": {
+          "raw": "{{project_url}}/rest/v1/products?select=id,name,price&price=lt.100&order=price.asc",
+          "host": ["{{project_url}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [
+            { "key": "select", "value": "id,name,price" },
+            { "key": "price", "value": "lt.100" },
+            { "key": "order", "value": "price.asc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. PATCH a price with the guest key (must be denied)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "apikey", "value": "{{publishable_key}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Prefer", "value": "return=representation" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"price\": 1 }" },
+        "url": {
+          "raw": "{{project_url}}/rest/v1/products?id=eq.{{product_id}}",
+          "host": ["{{project_url}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [{ "key": "id", "value": "eq.{{product_id}}" }]
+        }
+      }
+    },
+    {
+      "name": "6. GET the same product again (price must be unchanged)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{publishable_key}}" }],
+        "url": {
+          "raw": "{{project_url}}/rest/v1/products?select=id,name,price&id=eq.{{product_id}}",
+          "host": ["{{project_url}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [
+            { "key": "select", "value": "id,name,price" },
+            { "key": "id", "value": "eq.{{product_id}}" }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -2,6 +2,17 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-8] — Secure Data API
+
+### Added
+- `database/permissions.sql`: `SELECT`-only grants for `anon` and `authenticated`, one `SELECT` policy per table, and queries that verify the grants, policies and RLS.
+- A Postman collection (`docs/postman/`) with four read requests, a guest write test and an unchanged-data check.
+- `docs/evidence/A8-data-api.md`: redacted request and response evidence, and a plain explanation of exposure, grants and policies.
+- A Security model section in the README.
+
+### Unchanged
+- The app still uses its local arrays.
+
 ## [assignment-7] — Seed data and SQL exercises
 
 ### Added

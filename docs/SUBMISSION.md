@@ -114,3 +114,16 @@ Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreS
 **Change summary:** Loaded the original campus catalogue into Supabase with `database/seed.sql`: 6 categories and 15 products, each with a numeric price, a pack-size label and an HTTPS photo. Products find their category by name, so no id is assumed, and the script can run twice without duplicates. Four categories have 3 products, which gives odd counts for the grid. *Exam Kits* is empty on purpose. One product was added by hand in the Table Editor. `database/queries.sql` holds the 7 exercises (list, filter, search, price filter and sort, join, count with a `LEFT JOIN`, and a targeted update of one image). The app is unchanged.
 
 **Demo script:** Show the seeded tables → add a product in the Table Editor → run the list, filter, search and sort queries → run the count query and point out Exam Kits at 0 → run the targeted update and show that only one row changed.
+
+## Assignment 8 — Secure Data API
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-8`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-8) |
+| Screenshots | [Public reads (200)](../demo/screenshots/A8-1-get.png) · [Guest write denied (401)](../demo/screenshots/A8-2-denied.png) |
+| Demo (30–60 s) | _add link_ |
+| Test evidence | [docs/evidence/A8-data-api.md](evidence/A8-data-api.md) |
+
+**Change summary:** Made the catalogue publicly readable and not writable. `database/permissions.sql` revokes everything for `anon` and `authenticated`, grants `SELECT` only, keeps RLS on, and adds one `SELECT` policy per table. A Postman collection tests four reads and a guest PATCH. The guest PATCH is refused with `401` and the price stays the same. The write-up explains the difference between table exposure, operation privileges and row policies, and why only the publishable key is used in a client. The app is unchanged.
+
+**Demo script:** Show the project URL and the publishable key (not the secret key) → run the four GET requests in Postman → run the PATCH and show the 401 → run the GET again to show the price is unchanged → show the grants and policies queries.

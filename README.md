@@ -234,8 +234,24 @@ category (1) ──────< products (many)
 | [`database/schema-checks.sql`](database/schema-checks.sql) | Tries to break each rule and shows the result of every check |
 | [`database/seed.sql`](database/seed.sql) | Loads 6 categories and 15 products. Safe to run again, and ids are never assumed. |
 | [`database/queries.sql`](database/queries.sql) | 7 SQL exercises: list, filter, search, sort, join, count and a targeted update |
+| [`database/permissions.sql`](database/permissions.sql) | Read-only grants and one `SELECT` policy per table, plus queries that verify them |
 
-Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/evidence/A7-seed-and-queries.md).
+### Security model
+
+The catalogue is public to read. Nobody using the public API can change it.
+
+| Layer | Job | Setting |
+| --- | --- | --- |
+| Table exposure | Does the API serve the table? | `public` schema is exposed. Tables are not granted automatically. |
+| Grants | Which actions may a role run? | `anon` and `authenticated` get `SELECT` only |
+| RLS policies | Which rows may the role see? | One `SELECT` policy per table. No write policies. |
+
+- The app uses the **publishable key** only. It is safe in the app because it only identifies the project.
+- The **secret key** and the **database password** never go in the app or in git. `.env` is ignored, and `.env.example` will hold blank placeholders.
+- A guest PATCH of a product price is refused with `401 · permission denied for table products`, and the price stays the same.
+- Test it yourself: import [the Postman collection](docs/postman/CampusStore-Data-API.postman_collection.json) and fill in `project_url` and `publishable_key`.
+
+Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/evidence/A7-seed-and-queries.md) · [A8 Data API security](docs/evidence/A8-data-api.md).
 
 ## Quality
 
@@ -272,6 +288,7 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A5 · Complete experience | [`assignment-5`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-5) | Two-column `FlatList`, empty and invalid states, product-grade UI, docs | [▶ Watch](demo/videos/A5-complete-experience.mp4) |
 | A6 · Database schema | [`assignment-6`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-6) | Supabase project, `category` and `products` tables, keys, constraints, RLS on | _add link_ |
 | A7 · Seed and queries | [`assignment-7`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-7) | 6 categories and 15+ products loaded by SQL, 7 query exercises, one targeted update | _add link_ |
+| A8 · Data API security | [`assignment-8`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-8) | Read-only grants, RLS read policies, Postman checks, denied guest write | _add link_ |
 
 ## License
 
