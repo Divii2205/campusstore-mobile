@@ -200,6 +200,41 @@ All visual values come from `src/constants/theme.ts`. No screen hard-codes colou
 | Type | `caption 12` · `body 14` · `title 18` · `heading 22` · `display 28` |
 | Elevation | `Shadow.card` and `Shadow.raised`, using the cross-platform `boxShadow` |
 
+## Backend
+
+The catalogue is moving from bundled arrays to a hosted PostgreSQL database on [Supabase](https://supabase.com/). The app still reads its local arrays until Assignment 9, so nothing changes on screen yet.
+
+### Database relationship
+
+One category has many products. A product must always belong to a real category.
+
+```text
+category (1) ──────< products (many)
+   id  ◄──────────── category_id
+```
+
+| Table | Columns |
+| --- | --- |
+| `category` | `id` (identity, primary key) · `name` (unique, not null) · `image` (not null) · `created_at` (default `now()`) |
+| `products` | `id` (identity, primary key) · `name` · `image` · `quantity` (text label) · `price` (numeric, never negative) · `category_id` (required, foreign key to `category.id`) |
+
+| Rule | Enforced by |
+| --- | --- |
+| No product without a category | `category_id NOT NULL` |
+| No product for a category that does not exist | Foreign key |
+| A category that still has products cannot be deleted | `ON DELETE RESTRICT` |
+| No negative price | `CHECK (price >= 0)` |
+| Row Level Security is on for both tables | `ENABLE ROW LEVEL SECURITY` (no policies yet, so the public API sees nothing) |
+
+### Database scripts
+
+| File | Purpose |
+| --- | --- |
+| [`database/schema.sql`](database/schema.sql) | Creates both tables and turns RLS on. Safe to run again. |
+| [`database/schema-checks.sql`](database/schema-checks.sql) | Tries to break each rule and shows the result of every check |
+
+Evidence for this milestone: [docs/evidence/A6-schema.md](docs/evidence/A6-schema.md).
+
 ## Quality
 
 | Check | Command | Status |
@@ -233,6 +268,7 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A3 · Category navigation | [`assignment-3`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-3) | Root Stack + tabs, dynamic `category/[id]`, not-found handling | [▶ Watch](demo/videos/A3-category-navigation.mp4) |
 | A4 · Products | [`assignment-4`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-4) | Typed products, `filter` by category, reusable `ProductCard` | [▶ Watch](demo/videos/A4-products.mp4) |
 | A5 · Complete experience | [`assignment-5`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-5) | Two-column `FlatList`, empty and invalid states, product-grade UI, docs | [▶ Watch](demo/videos/A5-complete-experience.mp4) |
+| A6 · Database schema | [`assignment-6`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-6) | Supabase project, `category` and `products` tables, keys, constraints, RLS on | _add link_ |
 
 ## License
 

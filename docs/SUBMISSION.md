@@ -82,3 +82,22 @@ Every milestone is submitted with the five items the course requires:
 - Added the full documentation (README, CHANGELOG, QA plan).
 
 **Demo script:** Home → search and clear → promo banner → category grid → catalog (2 columns) → chip switch → ADD → *Exam Kits* empty state → `/category/999` → back → Explore tab.
+
+---
+
+# Week 3 — Backend and live catalogue
+
+Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreSQL) backend. Each one needs the same five items as above, plus test evidence in [`docs/evidence/`](evidence/).
+
+## Assignment 6 — Database schema
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-6`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-6) |
+| Screenshots | [Table Editor with RLS](../demo/screenshots/A6-1-tables.png) · [Constraints in the database](../demo/screenshots/A6-2-checks.png) |
+| Demo (30–60 s) | _add link_ |
+| Test evidence | [docs/evidence/A6-schema.md](evidence/A6-schema.md) |
+
+**Change summary:** Created a Supabase project and the `category` and `products` tables with generated ids, a unique category name, a nonnegative numeric price and a required foreign key (`ON DELETE RESTRICT`). Row Level Security is on for both tables, with no policies yet. The SQL is saved in `database/schema.sql`, and `database/schema-checks.sql` tries to break each rule. The app is unchanged and still uses its local arrays.
+
+**Demo script:** Show the project in the Supabase dashboard → open Table Editor and both tables → show the RLS badge → open the SQL Editor and run the constraint query → point out the foreign key and the price check.

@@ -2,6 +2,19 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-6] — Database schema
+
+### Added
+- A Supabase (PostgreSQL) development project for the catalogue.
+- `database/schema.sql`: the `category` and `products` tables with generated ids, a unique category name, a nonnegative numeric price, and a required foreign key with `ON DELETE RESTRICT`.
+- Row Level Security enabled on both tables, with no policies and no client access yet.
+- `database/schema-checks.sql`: controlled tests for negative prices, invalid category references, null values, duplicate names and blocked deletes.
+- `docs/evidence/A6-schema.md` and a Backend section in the README that explains the one-to-many relationship.
+- `.env` files are now ignored by git.
+
+### Unchanged
+- The app still uses its local arrays.
+
 ## [assignment-5] — Complete browsing experience
 
 ### Added
