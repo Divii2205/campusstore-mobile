@@ -2,6 +2,17 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-7] — Seed data and SQL exercises
+
+### Added
+- `database/seed.sql`: 6 categories and 15 products with numeric prices, pack-size labels and HTTPS photos. Products find their category by name. Running it twice adds nothing.
+- `database/queries.sql`: 7 exercises for listing, filtering, searching, sorting, joining, counting per category (with a `LEFT JOIN`) and a targeted image update.
+- `docs/evidence/A7-seed-and-queries.md`, with results read back from the live project.
+- One product added by hand in the Table Editor, to show a manual insert next to the batch insert.
+
+### Unchanged
+- The app still uses its local arrays.
+
 ## [assignment-6] — Database schema
 
 ### Added

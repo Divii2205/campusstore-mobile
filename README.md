@@ -232,8 +232,10 @@ category (1) ──────< products (many)
 | --- | --- |
 | [`database/schema.sql`](database/schema.sql) | Creates both tables and turns RLS on. Safe to run again. |
 | [`database/schema-checks.sql`](database/schema-checks.sql) | Tries to break each rule and shows the result of every check |
+| [`database/seed.sql`](database/seed.sql) | Loads 6 categories and 15 products. Safe to run again, and ids are never assumed. |
+| [`database/queries.sql`](database/queries.sql) | 7 SQL exercises: list, filter, search, sort, join, count and a targeted update |
 
-Evidence for this milestone: [docs/evidence/A6-schema.md](docs/evidence/A6-schema.md).
+Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/evidence/A7-seed-and-queries.md).
 
 ## Quality
 
@@ -269,6 +271,7 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A4 · Products | [`assignment-4`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-4) | Typed products, `filter` by category, reusable `ProductCard` | [▶ Watch](demo/videos/A4-products.mp4) |
 | A5 · Complete experience | [`assignment-5`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-5) | Two-column `FlatList`, empty and invalid states, product-grade UI, docs | [▶ Watch](demo/videos/A5-complete-experience.mp4) |
 | A6 · Database schema | [`assignment-6`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-6) | Supabase project, `category` and `products` tables, keys, constraints, RLS on | _add link_ |
+| A7 · Seed and queries | [`assignment-7`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-7) | 6 categories and 15+ products loaded by SQL, 7 query exercises, one targeted update | _add link_ |
 
 ## License
 

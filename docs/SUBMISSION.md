@@ -101,3 +101,16 @@ Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreS
 **Change summary:** Created a Supabase project and the `category` and `products` tables with generated ids, a unique category name, a nonnegative numeric price and a required foreign key (`ON DELETE RESTRICT`). Row Level Security is on for both tables, with no policies yet. The SQL is saved in `database/schema.sql`, and `database/schema-checks.sql` tries to break each rule. The app is unchanged and still uses its local arrays.
 
 **Demo script:** Show the project in the Supabase dashboard → open Table Editor and both tables → show the RLS badge → open the SQL Editor and run the constraint query → point out the foreign key and the price check.
+
+## Assignment 7 — Seed data and SQL exercises
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-7`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-7) |
+| Screenshots | [All categories and products](../demo/screenshots/A7-1-all-rows.png) · [Products in one category](../demo/screenshots/A7-2-category-filter.png) |
+| Demo (30–60 s) | _add link_ |
+| Test evidence | [docs/evidence/A7-seed-and-queries.md](evidence/A7-seed-and-queries.md) |
+
+**Change summary:** Loaded the original campus catalogue into Supabase with `database/seed.sql`: 6 categories and 15 products, each with a numeric price, a pack-size label and an HTTPS photo. Products find their category by name, so no id is assumed, and the script can run twice without duplicates. Four categories have 3 products, which gives odd counts for the grid. *Exam Kits* is empty on purpose. One product was added by hand in the Table Editor. `database/queries.sql` holds the 7 exercises (list, filter, search, price filter and sort, join, count with a `LEFT JOIN`, and a targeted update of one image). The app is unchanged.
+
+**Demo script:** Show the seeded tables → add a product in the Table Editor → run the list, filter, search and sort queries → run the count query and point out Exam Kits at 0 → run the targeted update and show that only one row changed.
