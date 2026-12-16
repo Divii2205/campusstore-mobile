@@ -151,6 +151,7 @@ campusstore-mobile/
 ├── assets/images/              App icon, adaptive icon layers, splash, favicon, tab icons
 ├── docs/
 │   ├── assets/                 README imagery (hero, screenshots)
+│   ├── DEMO_SCRIPT.md          What to show and say in each demo video
 │   ├── SUBMISSION.md           Submission record for each milestone
 │   ├── TESTING.md              QA test plan and latest results
 │   ├── evidence/               Test evidence for each Week 3 milestone
@@ -340,9 +341,9 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A3 · Category navigation | [`assignment-3`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-3) | Root Stack + tabs, dynamic `category/[id]`, not-found handling | [▶ Watch](demo/videos/A3-category-navigation.mp4) |
 | A4 · Products | [`assignment-4`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-4) | Typed products, `filter` by category, reusable `ProductCard` | [▶ Watch](demo/videos/A4-products.mp4) |
 | A5 · Complete experience | [`assignment-5`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-5) | Two-column `FlatList`, empty and invalid states, product-grade UI, docs | [▶ Watch](demo/videos/A5-complete-experience.mp4) |
-| A6 · Database schema | [`assignment-6`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-6) | Supabase project, `category` and `products` tables, keys, constraints, RLS on | _add link_ |
-| A7 · Seed and queries | [`assignment-7`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-7) | 6 categories and 15+ products loaded by SQL, 7 query exercises, one targeted update | _add link_ |
-| A8 · Data API security | [`assignment-8`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-8) | Read-only grants, RLS read policies, Postman checks, denied guest write | _add link_ |
+| A6 · Database schema | [`assignment-6`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-6) | Supabase project, `category` and `products` tables, keys, constraints, RLS on | [▶ Watch](demo/videos/A6-database-schema.mp4) |
+| A7 · Seed and queries | [`assignment-7`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-7) | 6 categories and 15+ products loaded by SQL, 7 query exercises, one targeted update | [▶ Watch](demo/videos/A7-seed-and-queries.mp4) |
+| A8 · Data API security | [`assignment-8`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-8) | Read-only grants, RLS read policies, Postman checks, denied guest write | [▶ Watch](demo/videos/A8-data-api-security.mp4) |
 | A9 · Live categories | [`assignment-9`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-9) | Supabase SDK, `.env`, live Home categories with loading, error and empty states | [▶ Watch](demo/videos/A9-live-categories.mp4) |
 | A10 · Live products | [`assignment-10`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-10) | Server-filtered products with `eq`, `maybeSingle` and `Promise.all`; five distinct views; odd-count grid fix; local data removed | [▶ Watch](demo/videos/A10-live-products.mp4) |
 
