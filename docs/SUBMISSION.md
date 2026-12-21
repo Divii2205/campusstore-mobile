@@ -185,3 +185,16 @@ Assignments 11 to 15 add an in-memory basket that is shared by every screen. Eac
 **Change summary:** ProductCard now shows ADD when the shared count is 0, and minus, count and plus otherwise. `decrementQuantity` removes one unit and filters the row out at zero. An unknown id is a no-op. The card has no count state of its own. All updates are functional, so five fast taps after ADD give 6. Buttons have accessible labels and the footer wraps on narrow cards.
 
 **Demo script:** Tap ADD → plus twice → minus → add a second product → minus it to zero and show ADD return → switch category and come back → the counts still match.
+
+## Assignment 13 — Floating cart summary
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-13`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-13) |
+| Screenshots | [Bar on a category screen](../demo/screenshots/A13-1-floating-bar.png) · [Bar above the tab bar on Home](../demo/screenshots/A13-2-home-bar.png) |
+| Demo (30–60 s) | [demo/videos/A13-floating-cart-bar.mp4](../demo/videos/A13-floating-cart-bar.mp4) |
+| Test evidence | [docs/evidence/A13-floating-cart-bar.md](evidence/A13-floating-cart-bar.md) |
+
+**Change summary:** Totals are derived: `totalItems` sums the counts and `totalAmount` sums price × count with `reduce`, inside the provider with `useMemo`. Nothing is stored twice. `FloatingCartBar` shows the units and the amount with two decimals and opens `/cart`. It is hidden when the basket is empty, mounted on Home and on category screens, and the lists reserve space so the last product stays reachable. `/cart` is a placeholder until the next step.
+
+**Demo script:** Show no bar when empty → add 2 notebooks and a pen → show 3 items and the total → minus once → open Home and show the same bar → View Cart → Back → scroll to the last product → remove everything and watch the bar disappear.

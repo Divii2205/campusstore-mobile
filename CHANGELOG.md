@@ -2,6 +2,18 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-13] — Floating cart summary
+
+### Added
+- `totalItems` and `totalAmount`, worked out with `reduce` from the basket on every render. They are never stored in state.
+- `FloatingCartBar` with the unit count, the total to two decimals and **View Cart**. It is hidden when the basket is empty.
+- The bar is mounted on Home (above the tab bar) and on the category screen, with bottom space reserved so the last item stays reachable.
+- `/cart` route with a small placeholder.
+- 5 more basket tests (16 in total) and `docs/evidence/A13-floating-cart-bar.md` with 15 passing browser checks.
+
+### Removed
+- The temporary `Cart (test)` readout.
+
 ## [assignment-12] — Quantity selector
 
 ### Added

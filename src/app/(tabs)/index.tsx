@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
+import FloatingCartBar, { CART_BAR_SPACE } from '@/components/FloatingCartBar';
 import SearchIcon from '@/components/SearchIcon';
 import SectionHeader from '@/components/SectionHeader';
 import {
@@ -25,6 +26,7 @@ import {
   Spacing,
   TileTints,
 } from '@/constants/theme';
+import { useCart } from '@/context/CartContext';
 import { promotions } from '@/data/promotions';
 import type { Category } from '@/types/category';
 
@@ -48,6 +50,7 @@ function readableError(message: string): string {
 type CategoryRow = { id: number; name: string; image: string };
 
 export default function HomeScreen() {
+  const { totalItems } = useCart();
   const router = useRouter();
   const { width } = useWindowDimensions();
   const [searchQuery, setSearchQuery] = useState('');
@@ -112,7 +115,11 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          // Keep the last section above the floating bar.
+          totalItems > 0 && { paddingBottom: BottomTabInset + Spacing.xxl + CART_BAR_SPACE },
+        ]}
         stickyHeaderIndices={[1]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
@@ -276,6 +283,7 @@ export default function HomeScreen() {
           </View>
         </View>
       </ScrollView>
+      <FloatingCartBar bottomOffset={BottomTabInset} />
     </SafeAreaView>
   );
 }

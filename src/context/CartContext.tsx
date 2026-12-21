@@ -3,11 +3,21 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import type { CartItem } from '@/types/cart';
 import type { Product } from '@/types/product';
 
-import { addItem, countFor, decrementItem } from './cartLogic';
+import {
+  addItem,
+  countFor,
+  decrementItem,
+  totalAmount as sumAmount,
+  totalItems as sumItems,
+} from './cartLogic';
 
 type CartContextValue = {
   /** The rows in the basket. Read only: change it with the actions below. */
   items: CartItem[];
+  /** Number of selected units. Worked out from `items` every time. Never stored. */
+  totalItems: number;
+  /** Total price in rupees. Worked out from `items` every time. Never stored. */
+  totalAmount: number;
   /** Adds one unit of the product. */
   addToCart: (product: Product) => void;
   /** Removes one unit. The row is removed at zero. An unknown id does nothing. */
@@ -37,9 +47,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const getProductCount = useCallback((productId: string) => countFor(items, productId), [items]);
 
+  // Derived values: no separate state, so they can never disagree with `items`.
+  const totalItems = useMemo(() => sumItems(items), [items]);
+  const totalAmount = useMemo(() => sumAmount(items), [items]);
+
   const value = useMemo(
-    () => ({ items, addToCart, decrementQuantity, getProductCount }),
-    [items, addToCart, decrementQuantity, getProductCount],
+    () => ({ items, totalItems, totalAmount, addToCart, decrementQuantity, getProductCount }),
+    [items, totalItems, totalAmount, addToCart, decrementQuantity, getProductCount],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

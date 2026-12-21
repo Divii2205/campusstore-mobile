@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addItem, countFor, decrementItem } from '../src/context/cartLogic.ts';
+import { addItem, countFor, decrementItem, totalAmount, totalItems } from '../src/context/cartLogic.ts';
 
 const notebook = { id: '10', name: 'Ruled Spiral Notebook', image: '', category_id: '2', quantity: 'A5 · 200 pages', price: 50 };
 const otherNotebook = { ...notebook, id: '99' }; // same display name, different id
@@ -86,4 +86,39 @@ test('A12: decrement never changes the old list', () => {
   const snapshot = JSON.stringify(before);
   decrementItem(before, '10');
   assert.equal(JSON.stringify(before), snapshot);
+});
+
+test('A13: two ₹50 notebooks and one ₹30 pen are 3 items and ₹130.00', () => {
+  const items = addItem(addItem(addItem([], notebook), notebook), pen);
+  assert.equal(items.length, 2);               // two rows
+  assert.equal(totalItems(items), 3);          // three units
+  assert.equal(totalAmount(items).toFixed(2), '130.00');
+});
+
+test('A13: decreasing the notebook once gives 2 items and ₹80.00', () => {
+  const items = decrementItem(addItem(addItem(addItem([], notebook), notebook), pen), '10');
+  assert.equal(totalItems(items), 2);
+  assert.equal(totalAmount(items).toFixed(2), '80.00');
+});
+
+test('A13: an empty basket has no items and a zero amount', () => {
+  assert.equal(totalItems([]), 0);
+  assert.equal(totalAmount([]), 0);
+  assert.equal(totalAmount([]).toFixed(2), '0.00');
+});
+
+test('A13: removing every unit empties both totals', () => {
+  let items = addItem(addItem([], notebook), notebook);
+  items = decrementItem(decrementItem(items, '10'), '10');
+  assert.equal(totalItems(items), 0);
+  assert.equal(totalAmount(items), 0);
+});
+
+test('A13: totals follow the list, so there is no second copy to go out of date', () => {
+  const a = addItem([], notebook);
+  const b = addItem(a, pen);
+  assert.equal(totalItems(a), 1);
+  assert.equal(totalItems(b), 2);
+  assert.equal(totalAmount(a), 50);            // the old list still gives its old total
+  assert.equal(totalAmount(b), 80);
 });

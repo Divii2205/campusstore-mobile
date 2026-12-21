@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import FloatingCartBar, { CART_BAR_SPACE } from '@/components/FloatingCartBar';
 import ProductCard from '@/components/ProductCard';
 import { Colors, FontSize, Radius, Shadow, Spacing } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
@@ -55,7 +56,7 @@ function readableError(message: string): string {
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { items } = useCart();
+  const { totalItems } = useCart();
 
   // The answer for one route id. It is tagged with that id, so an answer for an
   // old id is never shown under a new one. This also resets the screen on every id change.
@@ -215,15 +216,14 @@ export default function CategoryScreen() {
             )
           }
           columnWrapperStyle={styles.columnWrapper}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[
+            styles.listContent,
+            // Keep the last product above the floating bar.
+            totalItems > 0 && { paddingBottom: Spacing.xxl + CART_BAR_SPACE },
+          ]}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View style={styles.listHeader}>
-              {/* Temporary test readout for A11. It is replaced by the floating cart bar in A13. */}
-              <Text style={styles.testCount} testID="cart-test-count">
-                Cart (test): {items.length} {items.length === 1 ? 'row' : 'rows'} ·{' '}
-                {items.reduce((sum, item) => sum + item.count, 0)} items
-              </Text>
               {/* Quick switch between categories without going back to Home */}
               {allCategories.length > 0 && (
                 <ScrollView
@@ -282,6 +282,7 @@ export default function CategoryScreen() {
             </View>
           }
         />
+        <FloatingCartBar />
       </SafeAreaView>
     );
   };
@@ -323,13 +324,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
     marginBottom: Spacing.xs,
-  },
-  testCount: {
-    color: Colors.textMuted,
-    fontSize: FontSize.caption,
-    fontWeight: '600',
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.sm,
   },
   chipRow: {
     paddingHorizontal: Spacing.lg,

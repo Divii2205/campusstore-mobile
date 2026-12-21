@@ -35,3 +35,13 @@ export function decrementItem(items: CartItem[], productId: string): CartItem[] 
     item.product.id === productId ? { ...item, count: item.count - 1 } : item,
   );
 }
+
+/** Total number of selected units: 2 notebooks and 1 pen are 3 items but 2 rows. */
+export function totalItems(items: CartItem[]): number {
+  return items.reduce((sum, item) => sum + item.count, 0);
+}
+
+/** Total price: every row's unit price times its count. */
+export function totalAmount(items: CartItem[]): number {
+  return items.reduce((sum, item) => sum + item.product.price * item.count, 0);
+}
