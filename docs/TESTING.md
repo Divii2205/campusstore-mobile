@@ -78,3 +78,12 @@ Still manual on a device: the **ADD** alert (`Alert` does nothing on the web pre
 Cart actions send no requests to the database. The A15 matrix checks that no write request is made.
 
 Manual on a phone or emulator: native tab bar spacing and safe-area insets. Only the web preview was measured.
+
+## 6. Week 5 account checks (A16)
+
+| Area | How | Result | Evidence |
+| --- | --- | --- | --- |
+| Form rules (name, email, password length, match, trimming) | `npm test` (11 tests, 37 in all) | ✅ 11 / 11 | [A16](evidence/A16-signup-form.md) |
+| Sign-up and sign-in form | Browser test, phone-size and 320 × 480 windows | ✅ 23 / 23 | [A16](evidence/A16-signup-form.md) |
+
+The A16 test also checks that no request is sent to the auth service. Real sign-up and sign-in are tested from Assignment 17.

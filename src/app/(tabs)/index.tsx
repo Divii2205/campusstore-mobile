@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import AccountIcon from '@/components/AccountIcon';
 import CategoryCard from '@/components/CategoryCard';
 import FloatingCartBar, { CART_BAR_SPACE } from '@/components/FloatingCartBar';
 import SearchIcon from '@/components/SearchIcon';
@@ -137,6 +138,15 @@ export default function HomeScreen() {
               <View style={styles.openDot} />
               <Text style={styles.openText}>Open</Text>
             </View>
+            <Pressable
+              onPress={() => router.push('/signup')}
+              accessibilityRole="button"
+              accessibilityLabel="Account"
+              testID="account-button"
+              hitSlop={8}
+              style={({ pressed }) => [styles.accountButton, pressed && styles.pressed]}>
+              <AccountIcon color={Colors.accent} size={20} />
+            </Pressable>
           </View>
 
           <View style={styles.locationCard}>
@@ -344,6 +354,14 @@ const styles = StyleSheet.create({
     color: Colors.brandMuted,
     fontSize: FontSize.caption + 1,
     marginTop: 1,
+  },
+  accountButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
   },
   openPill: {
     flexDirection: 'row',

@@ -2,6 +2,17 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-16] — Sign-up and sign-in form
+
+### Added
+- `src/app/signup.tsx`: one screen with a Sign up / Sign in switch. Controlled inputs, masked passwords, per-field errors read out by screen readers, a keyboard-aware scroll view and a Back button.
+- `src/auth/validation.ts`: the form rules as pure functions. Name and email are trimmed. The password is never changed. Sign up needs 8 or more characters and a matching confirmation.
+- An account button in the Home header that opens the form.
+- 11 more tests (`npm test` now runs 37).
+
+### Notes
+- A valid form only shows a local message. Nothing is sent to Supabase yet.
+
 ## [assignment-15] — Complete shopping flow
 
 ### Added

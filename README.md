@@ -35,7 +35,7 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
 | **Audience** | Students on North Campus |
 | **Platforms** | Android and iOS through Expo Go or a native build. Web is supported for previews. |
 | **Data** | Live from a Supabase (PostgreSQL) backend. The public API is read-only. |
-| **Status** | All 15 milestones delivered (see [Releases](#releases--submissions)) |
+| **Status** | Milestones A1 to A16 delivered (see [Releases](#releases--submissions)) |
 
 ## Features
 
@@ -47,6 +47,7 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
 | 🗂️ **Categories** | One dynamic route, `/category/[id]`. Category chips let you switch categories without leaving the screen. A header shows the item count. |
 | 🛍️ **Catalog** | A two-column `FlatList` of reusable product cards filled from the database. Each card shows the image, name, pack size, `₹` price and **ADD**. An odd count keeps every card the same width. |
 | 🛒 **Cart** | **ADD** becomes a minus, count and plus selector. A floating bar shows the items and the total. A cart screen lists every row with line totals, remove and a confirmed clear. The basket is shared by every screen and lives in memory. |
+| 👤 **Account form** | An account button on Home opens one screen for sign up and sign in. Inputs are checked on the device with clear errors. Nothing is sent yet. |
 | 🧭 **Edge cases** | Four different views: loading, a request error, a valid empty category (*Restocking soon*) and *404 · Category not found* for an unknown id. |
 | 🖼️ **Image fallback** | If a remote image fails to load, the card shows the item's initial instead of a broken image. |
 | ℹ️ **Explore** | Store timings with an open/closed status, 3 pickup points with walking times, and how the service works. |
@@ -116,7 +117,8 @@ When the dev server is running, use one of these:
 | `npm run android` · `npm run ios` · `npm run web` | Start the app on a specific platform |
 | `npm run lint` | Run ESLint with `eslint-config-expo` |
 | `npx tsc --noEmit` | Type-check the project in strict mode |
-| `npm run test:cart` | Run the basket logic tests (no device or network needed) |
+| `npm test` | Run all logic tests: basket and form rules (no device or network needed) |
+| `npm run test:cart` | Run the basket logic tests only |
 
 ## Architecture
 
@@ -127,6 +129,7 @@ Root Stack ─ src/app/_layout.tsx
 ├── (tabs) ─ native tab navigator ─ src/app/(tabs)/_layout.tsx
 │   ├── Home      /           search · promos · live category grid
 │   └── Explore   /explore    timings · pickup points · how it works
+├── signup                    account form: Sign up and Sign in modes, local checks only
 ├── cart                      the basket: rows, line totals, remove, confirmed clear, empty view
 └── category/[id]             pushed above the tabs; back returns to Home
         ├── loading                  →  spinner
@@ -168,8 +171,10 @@ campusstore-mobile/
 │   │   │   ├── index.tsx       Home
 │   │   │   └── explore.tsx     Explore
 │   │   ├── category/[id].tsx   Dynamic category screen
-│   │   └── cart.tsx            Cart screen
+│   │   ├── cart.tsx            Cart screen
+│   │   └── signup.tsx          Sign-up and sign-in form
 │   ├── components/             Reusable UI
+│   │   ├── AccountIcon.tsx
 │   │   ├── CartRow.tsx
 │   │   ├── CategoryCard.tsx
 │   │   ├── FloatingCartBar.tsx
@@ -178,6 +183,7 @@ campusstore-mobile/
 │   │   ├── SearchIcon.tsx
 │   │   └── app-tabs(.web).tsx
 │   ├── constants/theme.ts      Design tokens: colour, spacing, radius, type, elevation
+│   ├── auth/validation.ts      Form rules for the account screen (pure functions)
 │   ├── context/                CartContext.tsx (provider and hook) · cartLogic.ts (pure basket rules)
 │   ├── types/                  category.ts · product.ts · cart.ts
 │   └── data/promotions.ts      Promo banner content (not catalogue data)
@@ -328,6 +334,8 @@ Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/
 | Live Home categories (A9) | Scripted, real Supabase project | ✅ 16 / 16 passing |
 | Live category products (A10) | Scripted, real Supabase project | ✅ 29 / 29 passing |
 | Basket logic (A11–A15) | `npm run test:cart` | ✅ 26 / 26 passing |
+| Account form rules (A16) | `npm test` (11 form tests, 37 in all) | ✅ 37 / 37 passing |
+| Account form in a browser (A16) | Scripted, phone-size window | ✅ 23 / 23 passing |
 | Cart regression matrix (A15) | Scripted, real Supabase project | ✅ 30 / 30 passing (27 / 30 before two fixes) |
 | Database rules (A6–A8) | SQL checks and Postman; see [docs/evidence](docs/evidence/) | ✅ Passing |
 
@@ -388,6 +396,7 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A13 · Floating cart bar | [`assignment-13`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-13) | Derived totals with `reduce`, reusable `FloatingCartBar` on Home and categories, `/cart` route, 16 logic tests | [▶ Watch](demo/videos/A13-floating-cart-bar.mp4) |
 | A14 · Cart screen | [`assignment-14`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-14) | `FlatList` cart with line totals, remove, confirmed clear, empty state, 21 logic tests | [▶ Watch](demo/videos/A14-cart-screen.mp4) |
 | A15 · Complete shopping flow | [`assignment-15`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-15) | Three-product flow, 30-check regression matrix, stale-price bug fixed, `docs/CART.md` | [▶ Watch](demo/videos/A15-complete-shopping-flow.mp4) |
+| A16 · Sign-up and sign-in form | [`assignment-16`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-16) | Controlled form, validation rules, account button on Home, no network yet | [▶ Watch](demo/videos/A16-signup-form.mp4) |
 
 ## License
 

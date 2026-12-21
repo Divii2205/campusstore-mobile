@@ -224,3 +224,18 @@ Assignments 11 to 15 add an in-memory basket that is shared by every screen. Eac
 **Change summary:** Ran a full browse, add, adjust, cart, remove and return flow with three products from three categories, and kept one provider above the routes. A 30-check regression matrix against the live database found two real problems and both are fixed: a basket row kept a stale price after the catalogue price changed (the card and the bar disagreed), and the cart's Remove control was too small to tap. The empty, failed-request, offline and unknown-id states from A10 still show different messages with no mock products. `docs/CART.md` documents the state shape, actions, derived totals, why the basket resets on restart, and pack size versus count.
 
 **Demo script:** Add products from three categories → open the cart and show all four surfaces agree → adjust and remove → go back → reload to show the reset → show Restocking soon, the failed-request view and Category not found.
+
+Week 5 — Accounts
+
+## Assignment 16 — Sign-up and sign-in form
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-16`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-16) |
+| Screenshots | [Valid sign-up form, passwords masked](../demo/screenshots/A16-1-signup-form.png) · [Three validation errors at once](../demo/screenshots/A16-2-validation-errors.png) |
+| Demo (30–60 s) | [demo/videos/A16-signup-form.mp4](../demo/videos/A16-signup-form.mp4) |
+| Test evidence | [docs/evidence/A16-signup-form.md](evidence/A16-signup-form.md) |
+
+**Change summary:** Built a sign-up and sign-in form with controlled inputs, a mode switch, masked passwords and field-by-field errors. Name and email are trimmed and the password is never changed. Sign up needs a name, a valid email, 8 or more characters and a matching confirmation. A valid submit shows only a local message and sends nothing. Added an account button to Home and a Back action. Checked with 11 rule tests and 23 live browser checks, including that no request reaches the auth service.
+
+**Demo script:** Home → tap the account button → show Sign up and Sign in → submit blank → type a bad email, short password and a mismatch → switch to Sign in → show the local message → Back.
