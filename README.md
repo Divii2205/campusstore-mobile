@@ -35,7 +35,7 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
 | **Audience** | Students on North Campus |
 | **Platforms** | Android and iOS through Expo Go or a native build. Web is supported for previews. |
 | **Data** | Live from a Supabase (PostgreSQL) backend. The public API is read-only. |
-| **Status** | Milestones A1 to A19 delivered (see [Releases](#releases--submissions)) |
+| **Status** | All 20 milestones delivered (see [Releases](#releases--submissions)). Final demo: [A20 video](demo/videos/A20-integrated-campusstore.mp4) |
 
 ## Features
 
@@ -48,7 +48,7 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
 | 🛍️ **Catalog** | A two-column `FlatList` of reusable product cards filled from the database. Each card shows the image, name, pack size, `₹` price and **ADD**. An odd count keeps every card the same width. |
 | 🛒 **Cart** | **ADD** becomes a minus, count and plus selector. A floating bar shows the items and the total. A cart screen lists every row with line totals, remove and a confirmed clear. The basket is shared by every screen and lives in memory. |
 | 👤 **Accounts** | An account button on Home opens one screen for sign up and sign in. Inputs are checked on the device. Supabase Auth creates the account or signs the shopper in. Only a real session counts as signed in. The profile shows the real name, email, initials and join date from the server, with safe fallbacks. The session is kept between launches by the SDK. Sign out works on this device and clears the basket. |
-| 🧭 **Edge cases** | Four different views: loading, a request error, a valid empty category (*Restocking soon*) and *404 · Category not found* for an unknown id. |
+| 🧭 **Edge cases** | Offline reads fail in about two seconds with a clear message. Four different views: loading, a request error, a valid empty category (*Restocking soon*) and *404 · Category not found* for an unknown id. |
 | 🖼️ **Image fallback** | If a remote image fails to load, the card shows the item's initial instead of a broken image. |
 | ℹ️ **Explore** | Store timings with an open/closed status, 3 pickup points with walking times, and how the service works. |
 | 🎨 **Brand** | A custom app icon, adaptive Android icon, splash screen and favicon. A single token-based design system. |
@@ -65,6 +65,17 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
     <td align="center"><img src="docs/assets/screenshots/empty-category.png" width="220" alt="Empty category" /><br /><sub><b>Valid, empty category</b></sub></td>
     <td align="center"><img src="docs/assets/screenshots/category-not-found.png" width="220" alt="Category not found" /><br /><sub><b>Unknown category id</b></sub></td>
     <td align="center"><img src="docs/assets/screenshots/explore.png" width="220" alt="Explore" /><br /><sub><b>Explore tab</b></sub></td>
+  </tr>
+</table>
+
+Final milestone (A20), from the real project:
+
+<table>
+  <tr>
+    <td align="center"><img src="demo/screenshots/A20-1-cart-signed-in.png" width="220" alt="Basket while signed in" /><br /><sub><b>Basket, signed in</b></sub></td>
+    <td align="center"><img src="demo/screenshots/A20-2-guest-after-logout.png" width="220" alt="Guest after sign out" /><br /><sub><b>Guest after sign out</b></sub></td>
+    <td align="center"><img src="demo/screenshots/A20-3-android-home.png" width="220" alt="Home on Android" /><br /><sub><b>Home on an Android emulator</b></sub></td>
+    <td align="center"><img src="demo/screenshots/A20-4-android-account.png" width="220" alt="Account form on Android" /><br /><sub><b>Account form on Android</b></sub></td>
   </tr>
 </table>
 
@@ -94,13 +105,17 @@ The app reads its categories from your own Supabase project.
 
 | Step | What to do |
 | --- | --- |
-| 1 | Create a Supabase project and run `database/schema.sql`, `database/seed.sql` and `database/permissions.sql` in the SQL Editor |
-| 2 | Copy `.env.example` to `.env` |
-| 3 | Set `EXPO_PUBLIC_SUPABASE_URL` to your project URL |
-| 4 | Set `EXPO_PUBLIC_SUPABASE_KEY` to your **publishable** key (starts with `sb_publishable_`) |
-| 5 | Restart Expo. The settings are read when the app starts. |
+| 1 | Create a free project at [supabase.com](https://supabase.com/). Keep **Enable Data API** on. Turn **off** "Grant API access to new tables automatically". Turn **on** "Enable RLS on new tables automatically". |
+| 2 | Open **SQL Editor** and run these files from `database/`, in this order: `schema.sql`, then `seed.sql`, then `permissions.sql`. (`schema-checks.sql` and `queries.sql` are optional exercises.) |
+| 3 | For accounts: open **Authentication → Sign In / Providers → Email**. Email sign-in is on by default. By default Supabase asks new users to confirm their email first. The app handles that and tells the shopper to confirm. To test sign-up with throw-away addresses, switch **Confirm email** off, and switch it back on afterwards. |
+| 4 | Copy `.env.example` to `.env` |
+| 5 | Set `EXPO_PUBLIC_SUPABASE_URL` to your project URL (`https://<project-ref>.supabase.co`, with no `/rest/v1` at the end) |
+| 6 | Set `EXPO_PUBLIC_SUPABASE_KEY` to your **publishable** key (starts with `sb_publishable_`) |
+| 7 | Restart Expo. The settings are read when the app starts. |
 
 Never put the secret key or the database password in `.env`. If the settings are missing, Home shows a message that says what to add.
+
+A fresh setup that follows these steps shows the live catalogue: 6 categories, with *Exam Kits* empty on purpose.
 
 When the dev server is running, use one of these:
 
@@ -150,6 +165,60 @@ Root Stack ─ src/app/_layout.tsx
 | Fetch again for a new id | The effect depends on `[id]` |
 | Header title | `category?.name ?? 'Category'` |
 | Switch category in place | `router.setParams({ id })` from the category chips |
+
+### State and data flow
+
+```text
+                    ┌──────────────────────────────┐
+                    │ Supabase (PostgreSQL + Auth) │
+                    └──────┬────────────────┬──────┘
+          read-only API    │                │   Auth API
+     (guest and signed in) │                │   (sign up, sign in, user, sign out)
+                           ▼                ▼
+   Home · Category screens             Account form · Profile
+   state kept inside each screen       state kept inside each screen
+   (loading · error · empty · rows)    (pending · error · notice · user)
+                           │                │
+                           ▼                ▼
+                 CartProvider  ◄──── sign out calls clearCart()
+                 items: CartItem[]   (in memory only)
+                           │
+                           ▼
+            totals worked out from items → FloatingCartBar · Cart screen
+```
+
+| What | Where it lives | Survives closing the app? |
+| --- | --- | --- |
+| Catalogue rows | Screen state, fetched from Supabase each time | No. It is fetched again |
+| Basket | `CartProvider` (memory) | No. It is meant to reset |
+| Session | The Supabase SDK (AsyncStorage on a phone, browser storage on the web) | Yes |
+| Profile details | Asked from the server whenever the profile opens | No. It is asked again |
+
+### Auth flow
+
+```text
+Guest taps the account button ─► /profile ─► no session? ─► /signup (Sign up or Sign in)
+                                                │
+                                      session found ─► ask the server who the user is
+                                                         ├─ answer ok ─► show the profile
+                                                         ├─ network error ─► message + Retry
+                                                         └─ server rejects the session ─► remove it, show "session ended" and a Sign in button
+
+/signup ─► Supabase signUp / signInWithPassword
+            ├─ real session returned ─► clear passwords ─► /profile
+            ├─ user but no session   ─► "confirm your email" message (stay on the form)
+            └─ error                 ─► readable message (stay on the form)
+
+Profile ─► Sign out (this device) ─► clear the basket ─► /signup
+```
+
+| Rule | Why |
+| --- | --- |
+| Only a real session counts as signed in | A user without a session must never open the profile |
+| The screen guards are only for convenience | The database permissions are the real protection |
+| Messages are honest | If the server cannot be reached, the app says the device is signed out and the server was not told |
+
+Full notes: [docs/AUTH.md](docs/AUTH.md).
 
 ### Project structure
 
@@ -343,6 +412,10 @@ Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/
 | Protected profile, live (A18) | Scripted, real Supabase project | ✅ 28 / 28 passing |
 | Session and sign out, live (A19) | Scripted, real Supabase project | ✅ 30 / 30 passing |
 | Cart regression matrix (A15) | Scripted, real Supabase project | ✅ 30 / 30 passing (27 / 30 before two fixes) |
+| Integrated milestone (A20) | Scripted, real Supabase project, two copies of the app | ✅ 22 / 22 passing (21 / 22 before one fix) |
+| Account screens at 320 px and 390 px (A20) | Scripted audit | ✅ 8 / 8 passing |
+| Catalogue permissions for guest and signed-in roles (A20) | Direct API calls | ✅ Reads allowed, updates refused (401 and 403) |
+| Android emulator launch (A20) | Expo Go, Android 16 | ✅ Opens. Typed sign-in not tested there |
 | Database rules (A6–A8) | SQL checks and Postman; see [docs/evidence](docs/evidence/) | ✅ Passing |
 
 ### Test scenarios
@@ -361,14 +434,33 @@ Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/
 | Reload the page | The basket is empty again (it is kept in memory only) |
 | Change a product in the Table Editor, then reopen its category | The change shows without a code change |
 
+### Test matrix (observed in A20)
+
+| Case | Result |
+| --- | --- |
+| Missing configuration | Readable setup message on Home, sign-up and profile |
+| Offline catalogue | "Couldn’t load this category" in about 2 seconds |
+| Offline sign-in | "Could not reach the server". Stays on the form |
+| Invalid category (`/category/9999`) | "Category not found" |
+| Invalid credentials | Clear error. No navigation |
+| Sign-up with no session | "Not signed in yet" message. The profile never opens |
+| Session restart | Same account after a fresh load |
+| Two users, one device | The second user sees only their own profile and an empty basket |
+| Guest and signed-in reads | 200 with 6 categories and 16 products for both roles |
+| Update by guest and by signed-in user | 401 and 403. Price unchanged |
+
+Details and the steps: [docs/evidence/A20-integrated-milestone.md](docs/evidence/A20-integrated-milestone.md).
+
 ### Known limitations
 
 - Product photos are Unsplash links. If the network or a link fails, the card shows the item's initial.
 - The basket lives in memory. Closing or reloading the app empties it.
 - Basket prices are refreshed when a category loads or a product is added again.
 - The session is kept by the SDK in AsyncStorage (phone) or browser storage (web). This is a classroom setup, not a complete production security solution. See [docs/AUTH.md](docs/AUTH.md).
-- Phone storage and a real background and foreground cycle were not tested. Only the web preview and unit tests with fake objects ran.
-- Layout was measured in the web preview only. A phone or emulator is still needed for the native tab bar and safe areas.
+- On the Android emulator the app opens and shows the live catalogue and the account form. Typing a sign-in there was not possible (the emulator was too slow for command-line typing), so a kept session after closing the app and a real background cycle are tested only with fake objects and in the browser.
+- Layout was measured in the web preview at 320 px and 390 px, and looked at on one emulator screen size.
+- Catalogue reads are not retried. A dropped connection shows the error at once, and the shopper goes back and tries again.
+- Test accounts and an unconfirmed address created while testing remain in the Supabase project and can be deleted in the dashboard.
 
 ### Scope
 
@@ -407,6 +499,7 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A17 · Supabase Auth connected | [`assignment-17`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-17) | signUp and signInWithPassword, session-only success, pending guard, error messages | [▶ Watch](demo/videos/A17-supabase-auth.mp4) |
 | A18 · Protected profile | [`assignment-18`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-18) | getSession then getUser, safe fallbacks, offline Retry, invalid-session handling | [▶ Watch](demo/videos/A18-protected-profile.mp4) |
 | A19 · Session persistence and logout | [`assignment-19`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-19) | SDK-kept session, AppState refresh, local sign-out, basket cleared, honest failures, docs/AUTH.md | [▶ Watch](demo/videos/A19-session-and-logout.mp4) |
+| A20 · Integrated CampusStore milestone | [`assignment-20`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-20) | Full guest-to-logout flow, read-only permissions checked for both roles, observed test matrix, fail-fast reads, emulator launch, setup and diagrams in the README | [▶ Watch](demo/videos/A20-integrated-campusstore.mp4) |
 
 ## License
 

@@ -77,7 +77,11 @@ export default function CategoryScreen() {
     async function loadChips() {
       if (!supabase) return;
       try {
-        const { data } = await supabase.from('category').select('id, name, image').order('id');
+        const { data } = await supabase
+          .from('category')
+          .select('id, name, image')
+          .order('id')
+          .retry(false);
         if (!active || !data) return;
         const rows = data as CategoryRow[];
         setAllCategories(rows.map((row) => ({ id: String(row.id), name: row.name, image: row.image })));
@@ -102,12 +106,18 @@ export default function CategoryScreen() {
       try {
         // The two requests do not depend on each other, so they run together.
         const [categoryResult, productsResult] = await Promise.all([
-          client!.from('category').select('id, name, image').eq('id', categoryId).maybeSingle(),
+          client!
+            .from('category')
+            .select('id, name, image')
+            .eq('id', categoryId)
+            .retry(false)
+            .maybeSingle(),
           client!
             .from('products')
             .select('id, name, image, category_id, quantity, price')
             .eq('category_id', categoryId)
-            .order('id'),
+            .order('id')
+            .retry(false),
         ]);
         if (!active) return; // a newer id replaced this one
         const failure = categoryResult.error ?? productsResult.error;

@@ -116,3 +116,20 @@ These run against the real Supabase project with made-up test accounts. Password
 | Session survives a fresh load, sign out, basket cleared, Back and deep links, account switch, honest failures, storage contents, no leaks | Browser test, real project | ✅ 30 / 30 | [A19](evidence/A19-session-and-logout.md) |
 
 Not tested: AsyncStorage on a phone and a real background and foreground cycle. See [docs/AUTH.md](AUTH.md).
+
+## 10. Final integrated checks (A20)
+
+Run against the real Supabase project and the final build.
+
+| Area | How | Result | Evidence |
+| --- | --- | --- | --- |
+| Guest → basket → sign up → profile → catalogue → logout, plus missing settings, offline catalogue and sign-in, invalid category, wrong password, no-session sign-up, session restart, two-user isolation | Browser test, phone-size window | ✅ 22 / 22 | [A20](evidence/A20-integrated-milestone.md) |
+| Guest and signed-in roles can read the catalogue. Neither can write | Direct API calls (guest key and a signed-in token) | ✅ Reads 200. Updates refused with 401 and 403. Price unchanged | [A20](evidence/A20-integrated-milestone.md) |
+| Spacing, names and tap sizes of the account screens | Browser audit at 320 px and 390 px | ✅ 8 / 8 | [A20](evidence/A20-integrated-milestone.md) |
+| Earlier milestones still work | A9 (16), A10 (29), A14 (19), A15 (30), A19 (30) browser tests | ✅ All pass | [A20](evidence/A20-integrated-milestone.md) |
+| Types, lint, logic tests, Android bundle | `tsc`, `npm run lint`, `npm test`, `expo export` | ✅ Pass · 67 / 67 | [A20](evidence/A20-integrated-milestone.md) |
+| Launch on a phone or emulator | Expo Go on an Android 16 emulator | ✅ Opens, shows the live catalogue and the account form | [A20](evidence/A20-integrated-milestone.md) |
+
+A reproducible slow error was found and fixed here: offline category reads waited about 12 seconds because the SDK retried silently. They now fail in about 2 seconds.
+
+Not tested on a phone: typing a sign-in, a kept session after closing the app, and a real background cycle. See [docs/AUTH.md](AUTH.md).

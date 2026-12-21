@@ -77,7 +77,9 @@ export default function HomeScreen() {
         const { data, error } = await supabase
           .from('category')
           .select('id, name, image')
-          .order('id');
+          .order('id')
+          // Fail fast. The SDK would otherwise retry a dropped connection in silence for about 12 seconds.
+          .retry(false);
         if (!active) return;
         if (error) {
           setLoadError(readableError(error.message));

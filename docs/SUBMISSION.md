@@ -225,7 +225,7 @@ Assignments 11 to 15 add an in-memory basket that is shared by every screen. Eac
 
 **Demo script:** Add products from three categories → open the cart and show all four surfaces agree → adjust and remove → go back → reload to show the reset → show Restocking soon, the failed-request view and Category not found.
 
-Week 5 — Accounts
+# Week 5 — Accounts
 
 ## Assignment 16 — Sign-up and sign-in form
 
@@ -278,3 +278,16 @@ Week 5 — Accounts
 **Change summary:** The session now survives a reopen, kept only by the Supabase SDK (AsyncStorage on a phone, browser storage on the web), with token refresh tied to the app state and the listener removed on cleanup. Sign out uses the local scope, locks the button while it runs, clears the basket and sends the shopper to the form. Back and deep links cannot bring the old profile back. A second account shows only itself. I found that the SDK removes the local session before telling the server, so a failed request does not mean the shopper is still signed in. The app now checks what is really stored and says the right thing. I also fixed an A18 bug that removed a good session after a temporary server error. docs/AUTH.md explains that session storage and basket storage are different and that this setup is not production security. 30 live browser checks and 11 new tests pass. Phone storage and a real background cycle were not tested.
 
 **Demo script:** Sign in → reload to show the session survives → add an item to the basket → sign out and see the form with no profile → the basket is gone and guest browsing works → a second account sees only itself → sign out with no connection and read the honest notice.
+
+## Assignment 20 — Integrated CampusStore milestone
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-20`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-20) |
+| Screenshots | [Basket while signed in](../demo/screenshots/A20-1-cart-signed-in.png) · [Guest after sign out](../demo/screenshots/A20-2-guest-after-logout.png) · [Home on an Android emulator](../demo/screenshots/A20-3-android-home.png) · [Account form on an Android emulator](../demo/screenshots/A20-4-android-account.png) |
+| Demo (60–90 s) | [demo/videos/A20-integrated-campusstore.mp4](../demo/videos/A20-integrated-campusstore.mp4) |
+| Test evidence | [docs/evidence/A20-integrated-milestone.md](evidence/A20-integrated-milestone.md) |
+
+**Change summary:** This milestone joins everything: a guest browses the live catalogue, edits a basket, signs up or in, opens the profile, returns to the catalogue with the basket intact and signs out, which clears the basket. I checked that guest and signed-in roles can both read the catalogue and both are refused when they try to update a product. The test matrix has observed results for missing settings, offline catalogue and sign-in, an unknown category, wrong credentials, a sign-up with no session, a session restart and two users on one device (22 of 22 browser checks). The account screens pass a spacing, name and tap-size audit at 320 and 390 px. While testing I found that an offline category waited about 12 seconds because the SDK retried quietly. Catalogue reads now fail fast, and the error shows in about 2.4 seconds. The app opens on an Android emulator and shows the live catalogue and the account form. Typing a sign-in on that emulator was not possible, so a kept session after closing the app is not proven on a phone. The README now has setup steps, diagrams, a test matrix and limits.
+
+**Demo script:** Guest Home → add items from two categories → edit the cart → wrong password, then the right one → profile → back to Home with the basket intact → sign out and see the basket cleared → offline category error → unknown category page.

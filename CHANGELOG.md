@@ -2,6 +2,21 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-20] — Integrated CampusStore milestone
+
+### Added
+- `docs/evidence/A20-integrated-milestone.md`: the observed test matrix, catalogue permission results for both roles, a UI review, the emulator launch and a secrets check.
+- README: setup steps for a fresh Supabase project, a state and data-flow diagram, an auth-flow diagram, a test matrix and a final demo link.
+- `docs/TESTING.md` section 10 and timed demo scripts for A11 to A20.
+- 4 more screenshots (two from an Android emulator) and a 70-second final demo.
+
+### Changed
+- The three catalogue reads now use `.retry(false)`. With the network cut, the error used to take about 12 seconds (the SDK retried quietly three times). It now shows in about 2.4 seconds.
+
+### Checked
+- Guest and signed-in roles can read the catalogue. Both are refused when they try to update a product (401 and 403).
+- 22 integrated browser checks, 8 UI audit checks, and the A9, A10, A14, A15 and A19 suites all pass. `tsc`, lint, 67 logic tests and the Android bundle pass.
+
 ## [assignment-19] — Session persistence and logout
 
 ### Added
