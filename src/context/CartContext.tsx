@@ -3,13 +3,15 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import type { CartItem } from '@/types/cart';
 import type { Product } from '@/types/product';
 
-import { addItem, countFor } from './cartLogic';
+import { addItem, countFor, decrementItem } from './cartLogic';
 
 type CartContextValue = {
   /** The rows in the basket. Read only: change it with the actions below. */
   items: CartItem[];
   /** Adds one unit of the product. */
   addToCart: (product: Product) => void;
+  /** Removes one unit. The row is removed at zero. An unknown id does nothing. */
+  decrementQuantity: (productId: string) => void;
   /** How many units of this product id are in the basket. */
   getProductCount: (productId: string) => number;
 };
@@ -29,11 +31,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((previous) => addItem(previous, product));
   }, []);
 
+  const decrementQuantity = useCallback((productId: string) => {
+    setItems((previous) => decrementItem(previous, productId));
+  }, []);
+
   const getProductCount = useCallback((productId: string) => countFor(items, productId), [items]);
 
   const value = useMemo(
-    () => ({ items, addToCart, getProductCount }),
-    [items, addToCart, getProductCount],
+    () => ({ items, addToCart, decrementQuantity, getProductCount }),
+    [items, addToCart, decrementQuantity, getProductCount],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addItem, countFor } from '../src/context/cartLogic.ts';
+import { addItem, countFor, decrementItem } from '../src/context/cartLogic.ts';
 
 const notebook = { id: '10', name: 'Ruled Spiral Notebook', image: '', category_id: '2', quantity: 'A5 · 200 pages', price: 50 };
 const otherNotebook = { ...notebook, id: '99' }; // same display name, different id
@@ -39,4 +39,51 @@ test('A11: countFor is 0 for a product that is not in the basket', () => {
 test('A11: the pack size label is never touched by the count', () => {
   const items = addItem(addItem([], notebook), notebook);
   assert.equal(items[0].product.quantity, 'A5 · 200 pages');
+});
+
+test('A12: ADD -> plus -> minus -> minus ends with no row', () => {
+  let items = addItem([], notebook);          // 1
+  items = addItem(items, notebook);            // 2
+  items = decrementItem(items, '10');          // 1
+  assert.equal(countFor(items, '10'), 1);
+  items = decrementItem(items, '10');          // 0 -> removed
+  assert.equal(items.length, 0);
+  assert.equal(countFor(items, '10'), 0);
+});
+
+test('A12: a row that reaches zero is removed, not kept as a zero-count record', () => {
+  const items = decrementItem(addItem(addItem([], notebook), pen), '10');
+  assert.deepEqual(items.map((i) => i.product.id), ['11']);
+  assert.ok(items.every((i) => i.count > 0));
+});
+
+test('A12: decreasing an unknown id changes nothing', () => {
+  const before = addItem(addItem([], notebook), pen);
+  const snapshot = JSON.stringify(before);
+  const after = decrementItem(before, 'does-not-exist');
+  assert.equal(after, before);                 // same list, nothing rebuilt
+  assert.equal(JSON.stringify(after), snapshot);
+});
+
+test('A12: decreasing one row leaves the others untouched', () => {
+  const before = addItem(addItem(addItem([], notebook), notebook), pen);
+  const after = decrementItem(before, '10');
+  assert.equal(countFor(after, '10'), 1);
+  assert.equal(countFor(after, '11'), 1);
+  assert.equal(after[1], before[1]);           // the pen row is the very same object
+});
+
+test('A12: five rapid functional updates after the first add give 6', () => {
+  // Each update starts from the newest list, as setItems(previous => ...) does.
+  let state = addItem([], notebook);
+  const updates = Array.from({ length: 5 }, () => (previous) => addItem(previous, notebook));
+  for (const update of updates) state = update(state);
+  assert.equal(countFor(state, '10'), 6);
+});
+
+test('A12: decrement never changes the old list', () => {
+  const before = addItem(addItem([], notebook), notebook);
+  const snapshot = JSON.stringify(before);
+  decrementItem(before, '10');
+  assert.equal(JSON.stringify(before), snapshot);
 });

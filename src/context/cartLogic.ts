@@ -21,3 +21,17 @@ export function addItem(items: CartItem[], product: Product): CartItem[] {
 export function countFor(items: CartItem[], productId: string): number {
   return items.find((item) => item.product.id === productId)?.count ?? 0;
 }
+
+/**
+ * Removes one unit. The row disappears when its count reaches zero,
+ * so there is never an invisible zero-count row.
+ * An unknown id changes nothing and returns the same list.
+ */
+export function decrementItem(items: CartItem[], productId: string): CartItem[] {
+  const row = items.find((item) => item.product.id === productId);
+  if (!row) return items;
+  if (row.count <= 1) return items.filter((item) => item.product.id !== productId);
+  return items.map((item) =>
+    item.product.id === productId ? { ...item, count: item.count - 1 } : item,
+  );
+}

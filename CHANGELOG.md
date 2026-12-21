@@ -2,6 +2,17 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-12] — Quantity selector
+
+### Added
+- `decrementItem` basket rule and `decrementQuantity(productId)` context action. A row at count 1 is removed, and an unknown id changes nothing.
+- Quantity selector in `ProductCard`: ADD at zero, otherwise minus, count and plus.
+- Accessible labels for the buttons and the count.
+- 6 more basket tests (11 in total) and `docs/evidence/A12-quantity-selector.md` with 11 passing browser checks.
+
+### Changed
+- The card footer wraps on very narrow screens so the selector never overflows.
+
 ## [assignment-11] — Shared cart foundation
 
 ### Added

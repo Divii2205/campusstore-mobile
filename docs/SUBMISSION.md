@@ -172,3 +172,16 @@ Assignments 11 to 15 add an in-memory basket that is shared by every screen. Eac
 **Change summary:** Added a typed `CartItem`, a `CartProvider` and a `useCart` hook. The provider wraps the root `Stack` once, so the basket belongs to the app. `addToCart` uses a functional `setItems` update: a new product adds a row, a known product id raises that row's count, and old state is never changed. ADD now changes the basket. Two products with the same name but different ids stay separate.
 
 **Demo script:** Open a category → tap ADD twice on one product and show `1 row · 2 items` → switch to another category and add one → go back and show the count is still there.
+
+## Assignment 12 — Quantity selector
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-12`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-12) |
+| Screenshots | [Selector on the cards](../demo/screenshots/A12-1-stepper.png) · [320 px wide layout](../demo/screenshots/A12-2-narrow-layout.png) |
+| Demo (30–60 s) | [demo/videos/A12-quantity-selector.mp4](../demo/videos/A12-quantity-selector.mp4) |
+| Test evidence | [docs/evidence/A12-quantity-selector.md](evidence/A12-quantity-selector.md) |
+
+**Change summary:** ProductCard now shows ADD when the shared count is 0, and minus, count and plus otherwise. `decrementQuantity` removes one unit and filters the row out at zero. An unknown id is a no-op. The card has no count state of its own. All updates are functional, so five fast taps after ADD give 6. Buttons have accessible labels and the footer wraps on narrow cards.
+
+**Demo script:** Tap ADD → plus twice → minus → add a second product → minus it to zero and show ADD return → switch category and come back → the counts still match.

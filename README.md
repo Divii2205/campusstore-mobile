@@ -347,6 +347,7 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A9 · Live categories | [`assignment-9`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-9) | Supabase SDK, `.env`, live Home categories with loading, error and empty states | [▶ Watch](demo/videos/A9-live-categories.mp4) |
 | A10 · Live products | [`assignment-10`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-10) | Server-filtered products with `eq`, `maybeSingle` and `Promise.all`; five distinct views; odd-count grid fix; local data removed | [▶ Watch](demo/videos/A10-live-products.mp4) |
 | A11 · Cart foundation | [`assignment-11`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-11) | Shared `CartProvider` above the routes, typed `CartItem`, immutable `addToCart`, 5 logic tests | [▶ Watch](demo/videos/A11-cart-foundation.mp4) |
+| A12 · Quantity selector | [`assignment-12`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-12) | ADD becomes minus, count and plus; `decrementQuantity` removes the row at zero; 11 logic tests | [▶ Watch](demo/videos/A12-quantity-selector.mp4) |
 
 ## License
 

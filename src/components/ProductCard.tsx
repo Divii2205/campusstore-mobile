@@ -10,7 +10,9 @@ type ProductCardProps = {
 };
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const { addToCart } = useCart();
+  const { addToCart, decrementQuantity, getProductCount } = useCart();
+  // The count comes straight from the shared basket. There is no second copy in this component.
+  const count = getProductCount(product.id);
   // If the remote image fails (e.g. no network), show the product initial instead.
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -45,14 +47,42 @@ export default function ProductCard({ product }: ProductCardProps) {
 
         <View style={styles.footer}>
           <Text style={styles.price}>₹{product.price}</Text>
-          <Pressable
-            onPress={() => addToCart(product)}
-            accessibilityRole="button"
-            accessibilityLabel={`Add ${product.name}`}
-            hitSlop={6}
-            style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}>
-            <Text style={styles.addText}>ADD</Text>
-          </Pressable>
+          {count === 0 ? (
+            <Pressable
+              onPress={() => addToCart(product)}
+              accessibilityRole="button"
+              accessibilityLabel={`Add ${product.name}`}
+              hitSlop={6}
+              style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}>
+              <Text style={styles.addText}>ADD</Text>
+            </Pressable>
+          ) : (
+            <View style={styles.stepper}>
+              <Pressable
+                onPress={() => decrementQuantity(product.id)}
+                accessibilityRole="button"
+                accessibilityLabel={`Remove one ${product.name}`}
+                hitSlop={6}
+                style={({ pressed }) => [styles.stepButton, pressed && styles.addPressed]}>
+                <Text style={styles.stepText}>−</Text>
+              </Pressable>
+              <Text
+                style={styles.stepCount}
+                testID={`product-count-${product.id}`}
+                accessibilityLabel={`${count} in basket`}
+                accessibilityLiveRegion="polite">
+                {count}
+              </Text>
+              <Pressable
+                onPress={() => addToCart(product)}
+                accessibilityRole="button"
+                accessibilityLabel={`Add one more ${product.name}`}
+                hitSlop={6}
+                style={({ pressed }) => [styles.stepButton, pressed && styles.addPressed]}>
+                <Text style={styles.stepText}>+</Text>
+              </Pressable>
+            </View>
+          )}
         </View>
       </View>
     </View>
@@ -122,8 +152,11 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
+    flexWrap: 'wrap', // on a very narrow card the selector drops under the price
     alignItems: 'center',
     justifyContent: 'space-between',
+    columnGap: Spacing.xs,
+    rowGap: Spacing.xs,
     marginTop: 'auto',
     paddingTop: Spacing.sm,
   },
@@ -141,6 +174,35 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
     paddingVertical: 6,
     paddingHorizontal: Spacing.md,
+  },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 'auto',
+    borderWidth: 1,
+    borderColor: Colors.success,
+    backgroundColor: Colors.successSoft,
+    borderRadius: Radius.sm,
+    overflow: 'hidden',
+  },
+  stepButton: {
+    width: 30,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepText: {
+    color: Colors.success,
+    fontSize: FontSize.title,
+    fontWeight: '800',
+    lineHeight: 22,
+  },
+  stepCount: {
+    minWidth: 24,
+    textAlign: 'center',
+    color: Colors.success,
+    fontSize: FontSize.body,
+    fontWeight: '800',
   },
   addPressed: {
     backgroundColor: '#D3EDD8',
