@@ -198,3 +198,16 @@ Assignments 11 to 15 add an in-memory basket that is shared by every screen. Eac
 **Change summary:** Totals are derived: `totalItems` sums the counts and `totalAmount` sums price × count with `reduce`, inside the provider with `useMemo`. Nothing is stored twice. `FloatingCartBar` shows the units and the amount with two decimals and opens `/cart`. It is hidden when the basket is empty, mounted on Home and on category screens, and the lists reserve space so the last product stays reachable. `/cart` is a placeholder until the next step.
 
 **Demo script:** Show no bar when empty → add 2 notebooks and a pen → show 3 items and the total → minus once → open Home and show the same bar → View Cart → Back → scroll to the last product → remove everything and watch the bar disappear.
+
+## Assignment 14 — Interactive cart screen
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-14`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-14) |
+| Screenshots | [Cart with two rows](../demo/screenshots/A14-1-cart-screen.png) · [Empty cart](../demo/screenshots/A14-2-empty-cart.png) |
+| Demo (30–60 s) | [demo/videos/A14-cart-screen.mp4](../demo/videos/A14-cart-screen.mp4) |
+| Test evidence | [docs/evidence/A14-cart-screen.md](evidence/A14-cart-screen.md) |
+
+**Change summary:** `/cart` is now a `FlatList` of unique rows keyed by product id. `CartRow` shows the image, name, pack size, unit price, count and line total, and uses the existing add and decrement actions. The provider gained `removeFromCart` and `clearCart`. The footer shows the total, items and products from the same basket. Clear Cart asks first, and an empty basket shows a friendly view with Start Shopping and no stale total or checkout button. Cards, the bar and the cart stay in sync after Back.
+
+**Demo script:** Add 2 notebooks and 3 pens → open the cart → show rows and footer → plus and minus → remove the notebook row → Clear Cart then Cancel → Clear Cart then confirm → empty view → Start Shopping → ADD is back on the cards.

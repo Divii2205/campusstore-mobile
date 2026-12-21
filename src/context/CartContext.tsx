@@ -7,6 +7,7 @@ import {
   addItem,
   countFor,
   decrementItem,
+  removeItem,
   totalAmount as sumAmount,
   totalItems as sumItems,
 } from './cartLogic';
@@ -22,6 +23,10 @@ type CartContextValue = {
   addToCart: (product: Product) => void;
   /** Removes one unit. The row is removed at zero. An unknown id does nothing. */
   decrementQuantity: (productId: string) => void;
+  /** Removes the whole row for this product id. */
+  removeFromCart: (productId: string) => void;
+  /** Empties the basket. */
+  clearCart: () => void;
   /** How many units of this product id are in the basket. */
   getProductCount: (productId: string) => number;
 };
@@ -45,6 +50,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((previous) => decrementItem(previous, productId));
   }, []);
 
+  const removeFromCart = useCallback((productId: string) => {
+    setItems((previous) => removeItem(previous, productId));
+  }, []);
+
+  const clearCart = useCallback(() => setItems([]), []);
+
   const getProductCount = useCallback((productId: string) => countFor(items, productId), [items]);
 
   // Derived values: no separate state, so they can never disagree with `items`.
@@ -52,8 +63,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const totalAmount = useMemo(() => sumAmount(items), [items]);
 
   const value = useMemo(
-    () => ({ items, totalItems, totalAmount, addToCart, decrementQuantity, getProductCount }),
-    [items, totalItems, totalAmount, addToCart, decrementQuantity, getProductCount],
+    () => ({
+      items,
+      totalItems,
+      totalAmount,
+      addToCart,
+      decrementQuantity,
+      removeFromCart,
+      clearCart,
+      getProductCount,
+    }),
+    [items, totalItems, totalAmount, addToCart, decrementQuantity, removeFromCart, clearCart, getProductCount],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

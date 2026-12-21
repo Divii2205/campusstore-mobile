@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addItem, countFor, decrementItem, totalAmount, totalItems } from '../src/context/cartLogic.ts';
+import { addItem, countFor, decrementItem, removeItem, totalAmount, totalItems } from '../src/context/cartLogic.ts';
 
 const notebook = { id: '10', name: 'Ruled Spiral Notebook', image: '', category_id: '2', quantity: 'A5 · 200 pages', price: 50 };
 const otherNotebook = { ...notebook, id: '99' }; // same display name, different id
@@ -121,4 +121,46 @@ test('A13: totals follow the list, so there is no second copy to go out of date'
   assert.equal(totalItems(b), 2);
   assert.equal(totalAmount(a), 50);            // the old list still gives its old total
   assert.equal(totalAmount(b), 80);
+});
+
+const lamp = { id: '12', name: 'LED Study Lamp', image: '', category_id: '4', quantity: '3 brightness modes', price: 25 };
+
+test('A14: a ₹80 row with 2 units and a ₹25 row with 3 units give 5 units, 2 rows and ₹235.00', () => {
+  const bottle = { id: '13', name: 'Steel Bottle', image: '', category_id: '5', quantity: '750 ml', price: 80 };
+  let items = [];
+  for (let i = 0; i < 2; i++) items = addItem(items, bottle);
+  for (let i = 0; i < 3; i++) items = addItem(items, lamp);
+  assert.equal(items.length, 2);
+  assert.equal(totalItems(items), 5);
+  assert.equal(totalAmount(items).toFixed(2), '235.00');
+});
+
+test('A14: removing the ₹80 row leaves ₹75.00 and keeps the other row', () => {
+  const bottle = { id: '13', name: 'Steel Bottle', image: '', category_id: '5', quantity: '750 ml', price: 80 };
+  let items = [];
+  for (let i = 0; i < 2; i++) items = addItem(items, bottle);
+  for (let i = 0; i < 3; i++) items = addItem(items, lamp);
+  const after = removeItem(items, '13');
+  assert.equal(totalAmount(after).toFixed(2), '75.00');
+  assert.deepEqual(after.map((i) => i.product.id), ['12']);
+  assert.equal(after[0], items[1]);              // the lamp row is the very same object
+});
+
+test('A14: removing an unknown id changes nothing', () => {
+  const items = addItem([], lamp);
+  assert.equal(removeItem(items, 'nope'), items);
+});
+
+test('A14: removing a row never changes the old list', () => {
+  const items = addItem(addItem([], lamp), notebook);
+  const snapshot = JSON.stringify(items);
+  removeItem(items, '12');
+  assert.equal(JSON.stringify(items), snapshot);
+});
+
+test('A14: clearing is an empty list with zero totals and ADD for every product', () => {
+  const cleared = [];
+  assert.equal(totalItems(cleared), 0);
+  assert.equal(totalAmount(cleared), 0);
+  assert.equal(countFor(cleared, '12'), 0);
 });

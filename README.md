@@ -349,6 +349,7 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A11 · Cart foundation | [`assignment-11`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-11) | Shared `CartProvider` above the routes, typed `CartItem`, immutable `addToCart`, 5 logic tests | [▶ Watch](demo/videos/A11-cart-foundation.mp4) |
 | A12 · Quantity selector | [`assignment-12`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-12) | ADD becomes minus, count and plus; `decrementQuantity` removes the row at zero; 11 logic tests | [▶ Watch](demo/videos/A12-quantity-selector.mp4) |
 | A13 · Floating cart bar | [`assignment-13`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-13) | Derived totals with `reduce`, reusable `FloatingCartBar` on Home and categories, `/cart` route, 16 logic tests | [▶ Watch](demo/videos/A13-floating-cart-bar.mp4) |
+| A14 · Cart screen | [`assignment-14`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-14) | `FlatList` cart with line totals, remove, confirmed clear, empty state, 21 logic tests | [▶ Watch](demo/videos/A14-cart-screen.mp4) |
 
 ## License
 

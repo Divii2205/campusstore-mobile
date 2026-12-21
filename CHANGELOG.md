@@ -2,6 +2,19 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-14] — Interactive cart screen
+
+### Added
+- Full `/cart` screen: a `FlatList` of unique rows keyed by product id, with image, name, pack size, unit price, count and line total.
+- `CartRow` component that only draws a row and calls back.
+- `removeFromCart(productId)` and `clearCart()` in the provider, backed by the pure `removeItem` rule.
+- A footer with the total, the item count and the product count, all taken from the shared basket.
+- A clear confirmation (Cancel or Clear Cart) and an empty view with **Start Shopping**.
+- 5 more basket tests (21 in total) and `docs/evidence/A14-cart-screen.md` with 19 passing browser checks.
+
+### Changed
+- The `/cart` placeholder is replaced by the real screen.
+
 ## [assignment-13] — Floating cart summary
 
 ### Added
