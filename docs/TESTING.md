@@ -98,3 +98,12 @@ These run against the real Supabase project with made-up test accounts. Password
 | Real sign-up and sign-in, wrong password, offline, duplicate taps, no-session answer, guest at /profile, no leaked password or token | Browser test, phone-size window | ✅ 26 / 26 | [A17](evidence/A17-supabase-auth.md) |
 
 > The A16 browser test expects the old local message after a valid submit. Since A17 that submit calls Supabase, so those checks no longer apply. The A16 rule tests still pass.
+
+## 8. Week 5 profile checks (A18)
+
+| Area | How | Result | Evidence |
+| --- | --- | --- | --- |
+| Name, initials, date and error-type rules | `npm test` (10 tests, 56 in all) | ✅ 10 / 10 | [A18](evidence/A18-protected-profile.md) |
+| Guest redirect with no private flash, real identities, safe fallbacks, invalid session, offline Retry, leaving during a slow check, missing settings, no leaked secrets | Browser test, phone-size window, real project | ✅ 28 / 28 | [A18](evidence/A18-protected-profile.md) |
+
+> The A17 browser test looked for the old placeholder text "You are signed in". The profile replaced it, so that one check no longer applies. Every A17 sign-in check still passes against the new screen.

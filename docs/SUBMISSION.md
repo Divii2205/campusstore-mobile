@@ -252,3 +252,16 @@ Week 5 — Accounts
 **Change summary:** Connected the form to Supabase Auth with signUp (the full name goes in as user metadata) and signInWithPassword, using the same client and public settings as before. Only a response with a real session counts as signed in. While a request runs, the button and inputs are locked and the screen shows progress text. Five rapid submits sent exactly one request. A wrong password and an offline request show clear messages and stay on the form. A sign-up that returns a user with no session shows a confirmation message and never opens the profile. The password goes to the Auth service only and is not stored, logged or shown. 26 live browser checks and 9 new rule tests pass.
 
 **Demo script:** Home → account button → wrong password error → offline error → real account with the email hidden → progress text while waiting → profile opens → no password or token shown.
+
+## Assignment 18 — Protected profile
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-18`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-18) |
+| Screenshots | [Profile of the signed-in account](../demo/screenshots/A18-1-profile.png) · [Offline with Retry](../demo/screenshots/A18-2-offline-retry.png) |
+| Demo (30–60 s) | [demo/videos/A18-protected-profile.mp4](../demo/videos/A18-protected-profile.mp4) |
+| Test evidence | [docs/evidence/A18-protected-profile.md](evidence/A18-protected-profile.md) |
+
+**Change summary:** Built a profile screen that shows the real signed-in shopper. It reads the session, then asks the server for the user, and only then draws the name, email, initials and join date. A guest is sent to the sign-in form with no private screen ever drawn. A missing name or date gets a safe fallback. An invalid session, no connection and missing settings each have their own message, with Retry or Sign in where it helps, and no old details stay on screen. The effect cleans up when the shopper leaves. The Home account icon opens the profile. 28 live browser checks and 10 new rule tests pass.
+
+**Demo script:** Guest taps the account icon and lands on the form → sign in → the profile shows the real name, email, initials and date → offline shows Retry and Retry works → an invalid session shows no private details.

@@ -2,6 +2,17 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-18] — Protected profile
+
+### Added
+- `src/app/profile.tsx`: a profile that asks Supabase for the session, then asks the server who the user is (`getSession`, then `getUser`). It shows the full name, email, initials and join date, with safe fallbacks.
+- Separate views for loading, a guest (sent to the form), an ended session, no connection (Retry), an unknown error and missing settings. No old details are shown after a failure.
+- `src/auth/profileRules.ts` and 10 more tests (`npm test` now runs 56).
+- A Back to Home button on the profile.
+
+### Changed
+- The Home account icon now opens `/profile`. A guest is sent on to the sign-in form.
+
 ## [assignment-17] — Supabase Auth connected
 
 ### Added

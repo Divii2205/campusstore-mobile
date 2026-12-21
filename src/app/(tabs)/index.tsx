@@ -139,7 +139,7 @@ export default function HomeScreen() {
               <Text style={styles.openText}>Open</Text>
             </View>
             <Pressable
-              onPress={() => router.push('/signup')}
+              onPress={() => router.push('/profile')}
               accessibilityRole="button"
               accessibilityLabel="Account"
               testID="account-button"
