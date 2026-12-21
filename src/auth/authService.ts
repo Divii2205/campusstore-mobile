@@ -1,5 +1,10 @@
 import { supabase, supabaseConfigError } from '../../utils/supabase';
-import { interpretAuthResponse, type AuthOutcome } from './authMessages';
+import {
+  interpretAuthResponse,
+  interpretSignOut,
+  type AuthOutcome,
+  type SignOutResult,
+} from './authMessages';
 import type { AuthMode, AuthValues } from './validation';
 
 /**
@@ -36,4 +41,40 @@ export async function submitAuth(mode: AuthMode, values: AuthValues): Promise<Au
       status: 0,
     });
   }
+}
+
+/**
+ * Signs out on this device only (local scope).
+ * The SDK removes the stored session first, then tells the server. If something goes wrong,
+ * the stored session decides what to say, so the app never reports a false success
+ * and never says "still signed in" when the device has in fact been signed out.
+ */
+export async function signOutLocal(): Promise<SignOutResult> {
+  if (!supabase) {
+    return {
+      kind: 'failed',
+      message: supabaseConfigError ?? 'The app is not connected to Supabase yet.',
+    };
+  }
+
+  let error: { name?: string; message?: string; status?: number } | null = null;
+  try {
+    ({ error } = await supabase.auth.signOut({ scope: 'local' }));
+  } catch (caught) {
+    error = {
+      name: caught instanceof Error ? caught.name : undefined,
+      message: caught instanceof Error ? caught.message : undefined,
+    };
+  }
+  if (!error) return { kind: 'signed-out' };
+
+  // Look at what is really stored now. If we cannot tell, assume the shopper is still signed in.
+  let stillStored = true;
+  try {
+    const { data } = await supabase.auth.getSession();
+    stillStored = !!data.session;
+  } catch {
+    stillStored = true;
+  }
+  return interpretSignOut(error, stillStored);
 }

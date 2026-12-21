@@ -1,4 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
 
 /**
  * Supabase client for the app.
@@ -15,6 +17,11 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  * If a setting is missing or wrong, `supabase` is `null` and
  * `supabaseConfigError` holds a readable message. Screens show that message
  * instead of crashing.
+ *
+ * Sign-in session: the SDK keeps it between app launches.
+ *   - On a phone it uses AsyncStorage (the storage adapter the SDK documents).
+ *   - On the web it uses the SDK's own browser storage (localStorage).
+ * The app never writes tokens or passwords anywhere itself. See docs/AUTH.md.
  */
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
@@ -28,9 +35,13 @@ function buildClient(): { client: SupabaseClient | null; error: string | null } 
     };
   }
   try {
-    // This app only reads the catalogue, so no sign-in session is kept.
     const client = createClient(url, key, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      auth: {
+        ...(Platform.OS === 'web' ? {} : { storage: AsyncStorage }),
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+      },
     });
     return { client, error: null };
   } catch {

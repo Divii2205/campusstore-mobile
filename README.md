@@ -35,7 +35,7 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
 | **Audience** | Students on North Campus |
 | **Platforms** | Android and iOS through Expo Go or a native build. Web is supported for previews. |
 | **Data** | Live from a Supabase (PostgreSQL) backend. The public API is read-only. |
-| **Status** | Milestones A1 to A18 delivered (see [Releases](#releases--submissions)) |
+| **Status** | Milestones A1 to A19 delivered (see [Releases](#releases--submissions)) |
 
 ## Features
 
@@ -47,7 +47,7 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
 | 🗂️ **Categories** | One dynamic route, `/category/[id]`. Category chips let you switch categories without leaving the screen. A header shows the item count. |
 | 🛍️ **Catalog** | A two-column `FlatList` of reusable product cards filled from the database. Each card shows the image, name, pack size, `₹` price and **ADD**. An odd count keeps every card the same width. |
 | 🛒 **Cart** | **ADD** becomes a minus, count and plus selector. A floating bar shows the items and the total. A cart screen lists every row with line totals, remove and a confirmed clear. The basket is shared by every screen and lives in memory. |
-| 👤 **Accounts** | An account button on Home opens one screen for sign up and sign in. Inputs are checked on the device. Supabase Auth creates the account or signs the shopper in. Only a real session counts as signed in. The profile shows the real name, email, initials and join date from the server, with safe fallbacks. |
+| 👤 **Accounts** | An account button on Home opens one screen for sign up and sign in. Inputs are checked on the device. Supabase Auth creates the account or signs the shopper in. Only a real session counts as signed in. The profile shows the real name, email, initials and join date from the server, with safe fallbacks. The session is kept between launches by the SDK. Sign out works on this device and clears the basket. |
 | 🧭 **Edge cases** | Four different views: loading, a request error, a valid empty category (*Restocking soon*) and *404 · Category not found* for an unknown id. |
 | 🖼️ **Image fallback** | If a remote image fails to load, the card shows the item's initial instead of a broken image. |
 | ℹ️ **Explore** | Store timings with an open/closed status, 3 pickup points with walking times, and how the service works. |
@@ -158,6 +158,7 @@ campusstore-mobile/
 ├── assets/images/              App icon, adaptive icon layers, splash, favicon, tab icons
 ├── docs/
 │   ├── assets/                 README imagery (hero, screenshots)
+│   ├── AUTH.md                 Sessions, sign out, and why this is not production security
 │   ├── CART.md                 How the basket works: state, actions, totals
 │   ├── DEMO_SCRIPT.md          What to show and say in each demo video
 │   ├── SUBMISSION.md           Submission record for each milestone
@@ -185,7 +186,7 @@ campusstore-mobile/
 │   │   ├── SearchIcon.tsx
 │   │   └── app-tabs(.web).tsx
 │   ├── constants/theme.ts      Design tokens: colour, spacing, radius, type, elevation
-│   ├── auth/                   validation.ts (form rules) · authMessages.ts (reads Auth answers) · authService.ts (the Auth calls) · profileRules.ts (what the profile shows)
+│   ├── auth/                   validation.ts (form rules) · authMessages.ts (reads Auth answers) · authService.ts (the Auth calls) · profileRules.ts (what the profile shows) · autoRefresh.ts (token refresh with the app state)
 │   ├── context/                CartContext.tsx (provider and hook) · cartLogic.ts (pure basket rules)
 │   ├── types/                  category.ts · product.ts · cart.ts
 │   └── data/promotions.ts      Promo banner content (not catalogue data)
@@ -336,10 +337,11 @@ Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/
 | Live Home categories (A9) | Scripted, real Supabase project | ✅ 16 / 16 passing |
 | Live category products (A10) | Scripted, real Supabase project | ✅ 29 / 29 passing |
 | Basket logic (A11–A15) | `npm run test:cart` | ✅ 26 / 26 passing |
-| Form, Auth and profile rules (A16–A18) | `npm test` (30 account tests, 56 in all) | ✅ 56 / 56 passing |
+| Form, Auth, profile and session rules (A16–A19) | `npm test` (41 account tests, 67 in all) | ✅ 67 / 67 passing |
 | Account form in a browser (A16) | Scripted, phone-size window | ✅ 23 / 23 at A16 (see note in docs/TESTING.md) |
 | Supabase Auth, live (A17) | Scripted, real Supabase project | ✅ 26 / 26 passing |
 | Protected profile, live (A18) | Scripted, real Supabase project | ✅ 28 / 28 passing |
+| Session and sign out, live (A19) | Scripted, real Supabase project | ✅ 30 / 30 passing |
 | Cart regression matrix (A15) | Scripted, real Supabase project | ✅ 30 / 30 passing (27 / 30 before two fixes) |
 | Database rules (A6–A8) | SQL checks and Postman; see [docs/evidence](docs/evidence/) | ✅ Passing |
 
@@ -364,6 +366,8 @@ Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/
 - Product photos are Unsplash links. If the network or a link fails, the card shows the item's initial.
 - The basket lives in memory. Closing or reloading the app empties it.
 - Basket prices are refreshed when a category loads or a product is added again.
+- The session is kept by the SDK in AsyncStorage (phone) or browser storage (web). This is a classroom setup, not a complete production security solution. See [docs/AUTH.md](docs/AUTH.md).
+- Phone storage and a real background and foreground cycle were not tested. Only the web preview and unit tests with fake objects ran.
 - Layout was measured in the web preview only. A phone or emulator is still needed for the native tab bar and safe areas.
 
 ### Scope
@@ -402,6 +406,7 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A16 · Sign-up and sign-in form | [`assignment-16`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-16) | Controlled form, validation rules, account button on Home, no network yet | [▶ Watch](demo/videos/A16-signup-form.mp4) |
 | A17 · Supabase Auth connected | [`assignment-17`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-17) | signUp and signInWithPassword, session-only success, pending guard, error messages | [▶ Watch](demo/videos/A17-supabase-auth.mp4) |
 | A18 · Protected profile | [`assignment-18`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-18) | getSession then getUser, safe fallbacks, offline Retry, invalid-session handling | [▶ Watch](demo/videos/A18-protected-profile.mp4) |
+| A19 · Session persistence and logout | [`assignment-19`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-19) | SDK-kept session, AppState refresh, local sign-out, basket cleared, honest failures, docs/AUTH.md | [▶ Watch](demo/videos/A19-session-and-logout.mp4) |
 
 ## License
 

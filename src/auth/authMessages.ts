@@ -64,6 +64,37 @@ export function describeAuthError(mode: AuthMode, error: AuthErrorLike): string 
     : 'Could not sign in. Please try again.';
 }
 
+export type SignOutResult =
+  | { kind: 'signed-out' }
+  | { kind: 'signed-out-here'; message: string }
+  | { kind: 'failed'; message: string };
+
+/** Shown on the form after a sign-out the server did not hear about. */
+export const SIGNED_OUT_HERE_NOTICE =
+  'You are signed out on this device. We could not reach the server to end the session there, so it will end on its own later.';
+
+/**
+ * What a sign-out really did.
+ * The SDK removes the stored session first and only then tells the server. So after an error
+ * the stored session tells the truth:
+ *   still there  -> the sign-out failed, the shopper is still signed in
+ *   gone         -> signed out on this device, but the server was not told
+ */
+export function interpretSignOut(error: AuthErrorLike, sessionStillStored: boolean): SignOutResult {
+  if (!error) return { kind: 'signed-out' };
+  if (sessionStillStored) return { kind: 'failed', message: describeSignOutError(error) };
+  return { kind: 'signed-out-here', message: SIGNED_OUT_HERE_NOTICE };
+}
+
+/** The message when signing out fails and the shopper is still signed in. */
+export function describeSignOutError(error: AuthErrorLike): string {
+  const text = error?.message ?? '';
+  if (error?.status === 0 || error?.name === 'AuthRetryableFetchError' || /failed to fetch|network|fetch failed|load failed/i.test(text)) {
+    return 'Could not reach the server, so you are still signed in. Check your connection and try again.';
+  }
+  return 'Could not sign you out, so you are still signed in. Please try again.';
+}
+
 export function interpretAuthResponse(
   mode: AuthMode,
   data: AuthDataLike,

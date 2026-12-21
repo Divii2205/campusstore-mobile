@@ -1,4 +1,4 @@
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { submitAuth } from '@/auth/authService';
+import { SIGNED_OUT_HERE_NOTICE } from '@/auth/authMessages';
 import {
   cleanAuthValues,
   hasErrors,
@@ -29,11 +30,14 @@ const EMPTY: AuthValues = { fullName: '', email: '', password: '', confirmPasswo
 /** One screen for creating an account and for signing in. */
 export default function SignupScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ notice?: string }>();
   const [mode, setMode] = useState<AuthMode>('signup');
   const [values, setValues] = useState<AuthValues>(EMPTY);
   const [errors, setErrors] = useState<AuthErrors>({});
   // Good news that is not a sign-in (account made, confirmation needed).
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(
+    params.notice === 'signed-out-here' ? SIGNED_OUT_HERE_NOTICE : null,
+  );
   // A failed request. Shown in red. No navigation happens.
   const [failure, setFailure] = useState<string | null>(null);
   const [pending, setPending] = useState(false);

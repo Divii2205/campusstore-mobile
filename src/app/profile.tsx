@@ -1,8 +1,9 @@
-import { Stack, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Stack, useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { signOutLocal } from '@/auth/authService';
 import {
   classifyProfileError,
   createdLabel,
@@ -12,6 +13,7 @@ import {
   type ProfileUser,
 } from '@/auth/profileRules';
 import { Colors, FontSize, Radius, Shadow, Spacing } from '@/constants/theme';
+import { useCart } from '@/context/CartContext';
 import { supabase, supabaseConfigError } from '../../utils/supabase';
 
 type ViewState =
@@ -25,26 +27,39 @@ type ViewState =
  * It asks Supabase for the session, then asks the server who the user is.
  * A guest is sent to /signup. Nothing private is drawn until the server has answered,
  * and nothing from an earlier user is kept after a failure.
+ * The check runs again every time the screen comes back into focus (Back, a link, a returning app).
  * This is a convenience for the screen, not security. The database rules decide access.
  */
 export default function ProfileScreen() {
   const router = useRouter();
   const [state, setState] = useState<ViewState>({ kind: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-
+  const { clearCart } = useCart();
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+  const signingOutRef = useRef(false); // changes at once, so a second tap is ignored
+  const mounted = useRef(true);
   useEffect(() => {
-    let active = true;
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
-    (async () => {
+  /** Reads the session, asks the server who the user is, and updates the screen. */
+  const load = useCallback(
+    async (isActive: () => boolean) => {
       if (!supabase) {
-        if (active) setState({ kind: 'failed', reason: 'no-client' });
+        if (isActive()) setState({ kind: 'failed', reason: 'no-client' });
         return;
       }
       try {
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-        if (!active) return;
+        if (!isActive()) return;
         if (sessionError) {
-          setState({ kind: 'failed', reason: classifyProfileError(sessionError) === 'network' ? 'network' : 'expired' });
+          setState({
+            kind: 'failed',
+            reason: classifyProfileError(sessionError) === 'network' ? 'network' : 'expired',
+          });
           return;
         }
         if (!sessionData.session) {
@@ -54,34 +69,76 @@ export default function ProfileScreen() {
 
         // The session is stored on the device. getUser asks the server who it really is.
         const { data, error } = await supabase.auth.getUser();
-        if (!active) return;
+        if (!isActive()) return;
         if (error || !data.user) {
           const reason = classifyProfileError(error);
-          if (reason !== 'network') {
-            // A dead session is removed from this device. Nothing about the user stays.
+          if (reason === 'expired') {
+            // Only a session the server rejects is removed from this device.
+            // A network or server hiccup keeps it, so the shopper can retry.
             await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
-            if (!active) return;
+            if (!isActive()) return;
           }
           setState({ kind: 'failed', reason });
           return;
         }
         setState({ kind: 'ready', user: data.user });
       } catch (caught) {
-        if (!active) return;
-        const reason = classifyProfileError(caught instanceof Error ? { name: caught.name, message: caught.message, status: 0 } : null);
-        setState({ kind: 'failed', reason: reason === 'expired' ? 'unknown' : reason });
+        if (!isActive()) return;
+        const reason = classifyProfileError(
+          caught instanceof Error
+            ? { name: caught.name, message: caught.message, status: 0 }
+            : null,
+        );
+        setState({
+          kind: 'failed',
+          reason: reason === 'expired' ? 'unknown' : reason,
+        });
       }
-    })();
+    },
+    [router],
+  );
 
-    return () => {
-      active = false;
-    };
-  }, [attempt, router]);
+  // Runs when the screen is shown and again whenever it comes back into focus.
+  // The cleanup stops a late answer from changing a screen the shopper has left.
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      void load(() => active);
+      return () => {
+        active = false;
+      };
+    }, [load]),
+  );
 
-  const goHome = () => router.dismissTo('/');
   const retry = () => {
     setState({ kind: 'loading' }); // no old details while we look again
-    setAttempt((n) => n + 1);
+    void load(() => mounted.current);
+  };
+
+  const goHome = () => router.dismissTo('/');
+
+  const signOut = async () => {
+    if (signingOutRef.current) return;
+    signingOutRef.current = true;
+    setSigningOut(true);
+    setSignOutError(null);
+    const result = await signOutLocal();
+    signingOutRef.current = false;
+    if (!mounted.current) return;
+    setSigningOut(false);
+    if (result.kind === 'failed') {
+      // Still signed in. Say so. Never claim success.
+      setSignOutError(result.message);
+      return;
+    }
+    setState({ kind: 'loading' }); // the user's details leave the screen at once
+    clearCart(); // the next shopper must not see this shopper's basket
+    if (result.kind === 'signed-out-here') {
+      // Signed out on this device, but the server was not told. The form explains this.
+      router.replace({ pathname: '/signup', params: { notice: 'signed-out-here' } });
+    } else {
+      router.replace('/signup');
+    }
   };
 
   return (
@@ -122,6 +179,33 @@ export default function ProfileScreen() {
               style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
               <Text style={styles.primaryText}>Back to Home</Text>
             </Pressable>
+            {signOutError && (
+              <Text
+                style={styles.signOutError}
+                accessibilityRole="alert"
+                testID="profile-signout-error">
+                {signOutError}
+              </Text>
+            )}
+            <Pressable
+              onPress={signOut}
+              disabled={signingOut}
+              accessibilityRole="button"
+              accessibilityLabel="Sign out"
+              accessibilityState={{ disabled: signingOut, busy: signingOut }}
+              testID="profile-signout"
+              style={({ pressed }) => [styles.signOut, (pressed || signingOut) && styles.pressed]}>
+              {signingOut ? (
+                <View style={styles.signOutRow}>
+                  <ActivityIndicator color={Colors.danger} />
+                  <Text style={styles.signOutText} testID="profile-signout-pending">
+                    Signing out…
+                  </Text>
+                </View>
+              ) : (
+                <Text style={styles.signOutText}>Sign out</Text>
+              )}
+            </Pressable>
           </View>
         )}
 
@@ -161,8 +245,14 @@ export default function ProfileScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Sign in"
                 testID="profile-signin"
-                style={({ pressed }) => [state.reason === 'expired' ? styles.primary : styles.secondary, pressed && styles.pressed]}>
-                <Text style={state.reason === 'expired' ? styles.primaryText : styles.secondaryText}>Sign in</Text>
+                style={({ pressed }) => [
+                  state.reason === 'expired' ? styles.primary : styles.secondary,
+                  pressed && styles.pressed,
+                ]}>
+                <Text
+                  style={state.reason === 'expired' ? styles.primaryText : styles.secondaryText}>
+                  Sign in
+                </Text>
               </Pressable>
             )}
             {state.reason !== 'expired' && (
@@ -184,11 +274,30 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.background },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.xl },
-  centerBox: { alignItems: 'center', gap: Spacing.md, maxWidth: 360, width: '100%' },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Spacing.xl,
+  },
+  centerBox: {
+    alignItems: 'center',
+    gap: Spacing.md,
+    maxWidth: 360,
+    width: '100%',
+  },
   pressed: { opacity: 0.85 },
-  title: { color: Colors.text, fontSize: FontSize.heading, fontWeight: '800', textAlign: 'center' },
-  muted: { color: Colors.textMuted, fontSize: FontSize.body, textAlign: 'center' },
+  title: {
+    color: Colors.text,
+    fontSize: FontSize.heading,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  muted: {
+    color: Colors.textMuted,
+    fontSize: FontSize.body,
+    textAlign: 'center',
+  },
 
   card: {
     width: '100%',
@@ -210,7 +319,12 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   avatarText: { color: Colors.accent, fontSize: 32, fontWeight: '900' },
-  name: { color: Colors.text, fontSize: FontSize.heading, fontWeight: '800', textAlign: 'center' },
+  name: {
+    color: Colors.text,
+    fontSize: FontSize.heading,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
   email: { color: Colors.textMuted, fontSize: FontSize.body },
   row: {
     alignSelf: 'stretch',
@@ -232,7 +346,36 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
     marginTop: Spacing.md,
   },
-  primaryText: { color: Colors.textOnBrand, fontSize: FontSize.bodyLarge, fontWeight: '800' },
+  primaryText: {
+    color: Colors.textOnBrand,
+    fontSize: FontSize.bodyLarge,
+    fontWeight: '800',
+  },
+  signOut: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    borderColor: Colors.danger,
+    paddingVertical: Spacing.md - 2,
+  },
+  signOutRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  signOutText: {
+    color: Colors.danger,
+    fontSize: FontSize.body,
+    fontWeight: '700',
+  },
+  signOutError: {
+    alignSelf: 'stretch',
+    color: Colors.danger,
+    backgroundColor: Colors.dangerSoft,
+    borderRadius: Radius.md,
+    padding: Spacing.md,
+    fontSize: FontSize.body,
+    fontWeight: '600',
+    textAlign: 'center',
+    overflow: 'hidden',
+  },
   secondary: {
     alignSelf: 'stretch',
     alignItems: 'center',
@@ -241,5 +384,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.brand,
     paddingVertical: Spacing.md - 2,
   },
-  secondaryText: { color: Colors.brand, fontSize: FontSize.body, fontWeight: '700' },
+  secondaryText: {
+    color: Colors.brand,
+    fontSize: FontSize.body,
+    fontWeight: '700',
+  },
 });

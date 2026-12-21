@@ -2,6 +2,20 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-19] — Session persistence and logout
+
+### Added
+- The Supabase client now keeps the session (AsyncStorage on a phone, the SDK's own storage on the web) and refreshes tokens.
+- `src/auth/autoRefresh.ts`: starts and stops token refresh with the app state. The root layout adds the listener and removes it on cleanup.
+- A Sign out button on the profile (local scope). It locks while it runs and clears the basket on success.
+- The profile checks the session again whenever it comes back into focus.
+- `docs/AUTH.md`: how sessions work, why session storage and basket storage are different, and why this setup is not production security.
+- 11 more tests (`npm test` now runs 67).
+
+### Fixed
+- The profile no longer removes a good session after a temporary server error. Only a session the server rejects is removed.
+- Sign-out messages tell the truth. If the device is signed out but the server was not reached, the form says so. "Still signed in" appears only when the session is really still stored.
+
 ## [assignment-18] — Protected profile
 
 ### Added

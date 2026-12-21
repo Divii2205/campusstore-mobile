@@ -265,3 +265,16 @@ Week 5 — Accounts
 **Change summary:** Built a profile screen that shows the real signed-in shopper. It reads the session, then asks the server for the user, and only then draws the name, email, initials and join date. A guest is sent to the sign-in form with no private screen ever drawn. A missing name or date gets a safe fallback. An invalid session, no connection and missing settings each have their own message, with Retry or Sign in where it helps, and no old details stay on screen. The effect cleans up when the shopper leaves. The Home account icon opens the profile. 28 live browser checks and 10 new rule tests pass.
 
 **Demo script:** Guest taps the account icon and lands on the form → sign in → the profile shows the real name, email, initials and date → offline shows Retry and Retry works → an invalid session shows no private details.
+
+## Assignment 19 — Session persistence and logout
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-19`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-19) |
+| Screenshots | [Profile with the Sign out button](../demo/screenshots/A19-1-profile-sign-out.png) · [A real sign-out failure: still signed in](../demo/screenshots/A19-2-signout-failed.png) |
+| Demo (30–60 s) | [demo/videos/A19-session-and-logout.mp4](../demo/videos/A19-session-and-logout.mp4) |
+| Test evidence | [docs/evidence/A19-session-and-logout.md](evidence/A19-session-and-logout.md) |
+
+**Change summary:** The session now survives a reopen, kept only by the Supabase SDK (AsyncStorage on a phone, browser storage on the web), with token refresh tied to the app state and the listener removed on cleanup. Sign out uses the local scope, locks the button while it runs, clears the basket and sends the shopper to the form. Back and deep links cannot bring the old profile back. A second account shows only itself. I found that the SDK removes the local session before telling the server, so a failed request does not mean the shopper is still signed in. The app now checks what is really stored and says the right thing. I also fixed an A18 bug that removed a good session after a temporary server error. docs/AUTH.md explains that session storage and basket storage are different and that this setup is not production security. 30 live browser checks and 11 new tests pass. Phone storage and a real background cycle were not tested.
+
+**Demo script:** Sign in → reload to show the session survives → add an item to the basket → sign out and see the form with no profile → the basket is gone and guest browsing works → a second account sees only itself → sign out with no connection and read the honest notice.

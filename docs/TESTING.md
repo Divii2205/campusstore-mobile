@@ -107,3 +107,12 @@ These run against the real Supabase project with made-up test accounts. Password
 | Guest redirect with no private flash, real identities, safe fallbacks, invalid session, offline Retry, leaving during a slow check, missing settings, no leaked secrets | Browser test, phone-size window, real project | ✅ 28 / 28 | [A18](evidence/A18-protected-profile.md) |
 
 > The A17 browser test looked for the old placeholder text "You are signed in". The profile replaced it, so that one check no longer applies. Every A17 sign-in check still passes against the new screen.
+
+## 9. Week 5 session checks (A19)
+
+| Area | How | Result | Evidence |
+| --- | --- | --- | --- |
+| Token refresh with the app state, sign-out results | `npm test` (11 tests, 67 in all), with fake objects | ✅ 11 / 11 | [A19](evidence/A19-session-and-logout.md) |
+| Session survives a fresh load, sign out, basket cleared, Back and deep links, account switch, honest failures, storage contents, no leaks | Browser test, real project | ✅ 30 / 30 | [A19](evidence/A19-session-and-logout.md) |
+
+Not tested: AsyncStorage on a phone and a real background and foreground cycle. See [docs/AUTH.md](AUTH.md).
