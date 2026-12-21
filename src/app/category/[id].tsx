@@ -2,7 +2,6 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Pressable,
   ScrollView,
@@ -14,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
 import { Colors, FontSize, Radius, Shadow, Spacing } from '@/constants/theme';
+import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
 import type { Product } from '@/types/product';
 
@@ -55,6 +55,7 @@ function readableError(message: string): string {
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { items } = useCart();
 
   // The answer for one route id. It is tagged with that id, so an answer for an
   // old id is never shown under a new one. This also resets the screen on every id change.
@@ -143,10 +144,6 @@ export default function CategoryScreen() {
     };
   }, [id]);
 
-  const handleAdd = (product: Product) => {
-    Alert.alert('Coming soon', `${product.name} — the cart is coming soon!`);
-  };
-
   const goHome = () => {
     if (router.canGoBack()) {
       router.back();
@@ -213,7 +210,7 @@ export default function CategoryScreen() {
               <View style={styles.gridItem} />
             ) : (
               <View style={styles.gridItem}>
-                <ProductCard product={item} onAdd={handleAdd} />
+                <ProductCard product={item} />
               </View>
             )
           }
@@ -222,6 +219,11 @@ export default function CategoryScreen() {
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View style={styles.listHeader}>
+              {/* Temporary test readout for A11. It is replaced by the floating cart bar in A13. */}
+              <Text style={styles.testCount} testID="cart-test-count">
+                Cart (test): {items.length} {items.length === 1 ? 'row' : 'rows'} ·{' '}
+                {items.reduce((sum, item) => sum + item.count, 0)} items
+              </Text>
               {/* Quick switch between categories without going back to Home */}
               {allCategories.length > 0 && (
                 <ScrollView
@@ -321,6 +323,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
     marginBottom: Spacing.xs,
+  },
+  testCount: {
+    color: Colors.textMuted,
+    fontSize: FontSize.caption,
+    fontWeight: '600',
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.sm,
   },
   chipRow: {
     paddingHorizontal: Spacing.lg,

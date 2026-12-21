@@ -2,14 +2,16 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { Colors } from '@/constants/theme';
+import { CartProvider } from '@/context/CartContext';
 
 /**
  * Root navigator: a Stack that holds the tab group and the category detail screen.
  * Category screens are pushed on top of the tabs, so the back button returns to Home.
+ * CartProvider wraps the whole Stack once, so the basket belongs to the app and not to one screen.
  */
 export default function RootLayout() {
   return (
-    <>
+    <CartProvider>
       <StatusBar style="auto" />
       <Stack
         screenOptions={{
@@ -23,6 +25,6 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="category/[id]" options={{ title: 'Category' }} />
       </Stack>
-    </>
+    </CartProvider>
   );
 }

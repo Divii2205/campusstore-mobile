@@ -154,3 +154,21 @@ Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreS
 
 **Demo script:** Home → open Stationery → server-side filter → odd-count grid → switch chips → Highlighter Set from the Table Editor → Exam Kits empty message → `/category/9999` → request failure. Full script: [docs/DEMO_SCRIPT.md](DEMO_SCRIPT.md).
 
+---
+
+# Week 4 — Shopping cart
+
+Assignments 11 to 15 add an in-memory basket that is shared by every screen. Each one needs the same five items as above, plus test evidence in [`docs/evidence/`](evidence/).
+
+## Assignment 11 — Shared cart foundation
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-11`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-11) |
+| Screenshots | [Added twice, one row](../demo/screenshots/A11-1-add-twice.png) · [Count kept across categories](../demo/screenshots/A11-2-across-categories.png) |
+| Demo (30–60 s) | [demo/videos/A11-cart-foundation.mp4](../demo/videos/A11-cart-foundation.mp4) |
+| Test evidence | [docs/evidence/A11-cart-foundation.md](evidence/A11-cart-foundation.md) |
+
+**Change summary:** Added a typed `CartItem`, a `CartProvider` and a `useCart` hook. The provider wraps the root `Stack` once, so the basket belongs to the app. `addToCart` uses a functional `setItems` update: a new product adds a row, a known product id raises that row's count, and old state is never changed. ADD now changes the basket. Two products with the same name but different ids stay separate.
+
+**Demo script:** Open a category → tap ADD twice on one product and show `1 row · 2 items` → switch to another category and add one → go back and show the count is still there.

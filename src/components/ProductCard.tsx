@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Colors, FontSize, Radius, Shadow, Spacing } from '@/constants/theme';
+import { useCart } from '@/context/CartContext';
 import type { Product } from '@/types/product';
 
 type ProductCardProps = {
   product: Product;
-  onAdd: (product: Product) => void;
 };
 
-export default function ProductCard({ product, onAdd }: ProductCardProps) {
+export default function ProductCard({ product }: ProductCardProps) {
+  const { addToCart } = useCart();
   // If the remote image fails (e.g. no network), show the product initial instead.
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -45,7 +46,7 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
         <View style={styles.footer}>
           <Text style={styles.price}>₹{product.price}</Text>
           <Pressable
-            onPress={() => onAdd(product)}
+            onPress={() => addToCart(product)}
             accessibilityRole="button"
             accessibilityLabel={`Add ${product.name}`}
             hitSlop={6}

@@ -2,6 +2,19 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-11] — Shared cart foundation
+
+### Added
+- `CartItem` type (`product` and `count`), kept separate from the pack size label `product.quantity`.
+- `src/context/cartLogic.ts` with pure `addItem` and `countFor` functions that never change the old list.
+- `CartProvider` and `useCart` in `src/context/CartContext.tsx`, mounted once above the root `Stack`.
+- `addToCart` and `getProductCount`, using functional `setItems` updates and the product id as identity.
+- A temporary `Cart (test)` readout on the category screen.
+- `npm run test:cart` with 5 basket tests, and `docs/evidence/A11-cart-foundation.md` with 11 passing browser checks.
+
+### Changed
+- `ProductCard` adds to the shared basket. The "coming soon" alert is gone.
+
 ## [assignment-10] — Live product catalogue
 
 ### Added
