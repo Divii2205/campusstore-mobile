@@ -2,6 +2,18 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-17] — Supabase Auth connected
+
+### Added
+- `src/auth/authService.ts`: `signUp` (with the full name as user metadata) and `signInWithPassword` through the existing Supabase client.
+- `src/auth/authMessages.ts`: reads each answer. Only a response with a real session counts as signed in. A user without a session shows a confirmation message. Short, safe messages for wrong password, offline, existing account, weak password and rate limits.
+- A pending state with progress text, a locked button and locked inputs, and a guard that ignores extra submits.
+- `src/app/profile.tsx`: a temporary placeholder that opens only with a real session.
+- 9 more tests (`npm test` now runs 46).
+
+### Changed
+- A successful sign-in clears the passwords and replaces the form with `/profile`.
+
 ## [assignment-16] — Sign-up and sign-in form
 
 ### Added

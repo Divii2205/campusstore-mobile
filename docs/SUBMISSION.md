@@ -239,3 +239,16 @@ Week 5 — Accounts
 **Change summary:** Built a sign-up and sign-in form with controlled inputs, a mode switch, masked passwords and field-by-field errors. Name and email are trimmed and the password is never changed. Sign up needs a name, a valid email, 8 or more characters and a matching confirmation. A valid submit shows only a local message and sends nothing. Added an account button to Home and a Back action. Checked with 11 rule tests and 23 live browser checks, including that no request reaches the auth service.
 
 **Demo script:** Home → tap the account button → show Sign up and Sign in → submit blank → type a bad email, short password and a mismatch → switch to Sign in → show the local message → Back.
+
+## Assignment 17 — Supabase Auth connected
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-17`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-17) |
+| Screenshots | [Wrong password error, no navigation](../demo/screenshots/A17-1-wrong-password.png) · [Signed in, profile placeholder](../demo/screenshots/A17-2-signed-in.png) |
+| Demo (30–60 s) | [demo/videos/A17-supabase-auth.mp4](../demo/videos/A17-supabase-auth.mp4) |
+| Test evidence | [docs/evidence/A17-supabase-auth.md](evidence/A17-supabase-auth.md) |
+
+**Change summary:** Connected the form to Supabase Auth with signUp (the full name goes in as user metadata) and signInWithPassword, using the same client and public settings as before. Only a response with a real session counts as signed in. While a request runs, the button and inputs are locked and the screen shows progress text. Five rapid submits sent exactly one request. A wrong password and an offline request show clear messages and stay on the form. A sign-up that returns a user with no session shows a confirmation message and never opens the profile. The password goes to the Auth service only and is not stored, logged or shown. 26 live browser checks and 9 new rule tests pass.
+
+**Demo script:** Home → account button → wrong password error → offline error → real account with the email hidden → progress text while waiting → profile opens → no password or token shown.

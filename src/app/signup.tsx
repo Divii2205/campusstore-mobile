@@ -1,6 +1,7 @@
 import { Stack, useRouter } from 'expo-router';
-import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { submitAuth } from '@/auth/authService';
 import {
   cleanAuthValues,
   hasErrors,
@@ -30,8 +32,20 @@ export default function SignupScreen() {
   const [mode, setMode] = useState<AuthMode>('signup');
   const [values, setValues] = useState<AuthValues>(EMPTY);
   const [errors, setErrors] = useState<AuthErrors>({});
-  // A local message only. Nothing is sent anywhere at this stage.
+  // Good news that is not a sign-in (account made, confirmation needed).
   const [notice, setNotice] = useState<string | null>(null);
+  // A failed request. Shown in red. No navigation happens.
+  const [failure, setFailure] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  // A ref changes at once, so a second tap in the same moment is ignored too.
+  const pendingRef = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -44,31 +58,46 @@ export default function SignupScreen() {
     // Remove the message for a field as soon as the shopper edits it.
     if (errors[field]) setErrors((previous) => ({ ...previous, [field]: undefined }));
     if (notice) setNotice(null);
+    if (failure) setFailure(null);
   };
 
   const switchMode = (next: AuthMode) => {
-    if (next === mode) return;
+    if (next === mode || pendingRef.current) return;
     setMode(next);
     // Passwords and old errors never carry over to the other form.
     setValues((previous) => ({ ...previous, password: '', confirmPassword: '' }));
     setErrors({});
     setNotice(null);
+    setFailure(null);
   };
 
-  const submit = () => {
+  const submit = async () => {
+    if (pendingRef.current) return; // a request is already running
     const found = validateAuthForm(mode, values);
     setErrors(found);
-    if (hasErrors(found)) {
-      setNotice(null);
+    setNotice(null);
+    setFailure(null);
+    if (hasErrors(found)) return;
+
+    pendingRef.current = true;
+    setPending(true);
+    const outcome = await submitAuth(mode, cleanAuthValues(values));
+    pendingRef.current = false;
+    if (!mounted.current) return;
+    setPending(false);
+
+    if (outcome.kind === 'error') {
+      // Stay on this screen. Keep what the shopper typed so they can fix it.
+      setFailure(outcome.message);
       return;
     }
-    // The trimmed values are ready for the next step. They are not stored or logged.
-    cleanAuthValues(values);
-    setNotice(
-      isSignup
-        ? 'Your details look good. Creating the account is connected in the next step.'
-        : 'Your details look good. Signing in is connected in the next step.',
-    );
+    // The password is no longer needed on this screen.
+    setValues((previous) => ({ ...previous, password: '', confirmPassword: '' }));
+    if (outcome.kind === 'needs-confirmation') {
+      setNotice('Account created. Check your email to confirm it, then sign in. You are not signed in yet.');
+      return;
+    }
+    router.replace('/profile');
   };
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -131,6 +160,7 @@ export default function SignupScreen() {
                   returnKeyType="next"
                   onSubmitEditing={() => emailRef.current?.focus()}
                   accessibilityLabel="Full name"
+                  editable={!pending}
                   style={[styles.input, errors.fullName && styles.inputError]}
                 />
               </Field>
@@ -152,6 +182,7 @@ export default function SignupScreen() {
                 returnKeyType="next"
                 onSubmitEditing={() => passwordRef.current?.focus()}
                 accessibilityLabel="Email"
+                editable={!pending}
                 style={[styles.input, errors.email && styles.inputError]}
               />
             </Field>
@@ -169,8 +200,9 @@ export default function SignupScreen() {
                 autoComplete={isSignup ? 'new-password' : 'current-password'}
                 textContentType={isSignup ? 'newPassword' : 'password'}
                 returnKeyType={isSignup ? 'next' : 'done'}
-                onSubmitEditing={() => (isSignup ? confirmRef.current?.focus() : submit())}
+                onSubmitEditing={() => (isSignup ? confirmRef.current?.focus() : void submit())}
                 accessibilityLabel="Password"
+                editable={!pending}
                 style={[styles.input, errors.password && styles.inputError]}
               />
             </Field>
@@ -192,11 +224,18 @@ export default function SignupScreen() {
                   autoComplete="new-password"
                   textContentType="newPassword"
                   returnKeyType="done"
-                  onSubmitEditing={submit}
+                  onSubmitEditing={() => void submit()}
                   accessibilityLabel="Confirm password"
+                  editable={!pending}
                   style={[styles.input, errors.confirmPassword && styles.inputError]}
                 />
               </Field>
+            )}
+
+            {failure && (
+              <View style={styles.failure} accessibilityRole="alert" testID="form-failure">
+                <Text style={styles.failureText}>{failure}</Text>
+              </View>
             )}
 
             {notice && (
@@ -207,11 +246,22 @@ export default function SignupScreen() {
 
             <Pressable
               onPress={submit}
+              disabled={pending}
               accessibilityRole="button"
               accessibilityLabel={isSignup ? 'Create account' : 'Sign in'}
+              accessibilityState={{ disabled: pending, busy: pending }}
               testID="submit-button"
-              style={({ pressed }) => [styles.submit, pressed && styles.pressed]}>
-              <Text style={styles.submitText}>{isSignup ? 'Create account' : 'Sign in'}</Text>
+              style={({ pressed }) => [styles.submit, (pressed || pending) && styles.pressed]}>
+              {pending ? (
+                <View style={styles.pendingRow}>
+                  <ActivityIndicator color={Colors.textOnBrand} />
+                  <Text style={styles.submitText} testID="pending-text">
+                    {isSignup ? 'Creating account…' : 'Signing in…'}
+                  </Text>
+                </View>
+              ) : (
+                <Text style={styles.submitText}>{isSignup ? 'Create account' : 'Sign in'}</Text>
+              )}
             </Pressable>
 
             <Pressable
@@ -312,6 +362,15 @@ const styles = StyleSheet.create({
   },
   noticeText: { color: Colors.success, fontSize: FontSize.body, fontWeight: '600' },
 
+  failure: {
+    backgroundColor: Colors.dangerSoft,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.danger,
+    padding: Spacing.md,
+  },
+  failureText: { color: Colors.danger, fontSize: FontSize.body, fontWeight: '600' },
+  pendingRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   submit: {
     alignItems: 'center',
     backgroundColor: Colors.brand,

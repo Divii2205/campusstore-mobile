@@ -87,3 +87,14 @@ Manual on a phone or emulator: native tab bar spacing and safe-area insets. Only
 | Sign-up and sign-in form | Browser test, phone-size and 320 × 480 windows | ✅ 23 / 23 | [A16](evidence/A16-signup-form.md) |
 
 The A16 test also checks that no request is sent to the auth service. Real sign-up and sign-in are tested from Assignment 17.
+
+## 7. Week 5 live Auth checks (A17)
+
+These run against the real Supabase project with made-up test accounts. Passwords stay in the local `.env`.
+
+| Area | How | Result | Evidence |
+| --- | --- | --- | --- |
+| Reading Auth answers (session vs user, error messages) | `npm test` (9 tests, 46 in all) | ✅ 9 / 9 | [A17](evidence/A17-supabase-auth.md) |
+| Real sign-up and sign-in, wrong password, offline, duplicate taps, no-session answer, guest at /profile, no leaked password or token | Browser test, phone-size window | ✅ 26 / 26 | [A17](evidence/A17-supabase-auth.md) |
+
+> The A16 browser test expects the old local message after a valid submit. Since A17 that submit calls Supabase, so those checks no longer apply. The A16 rule tests still pass.
