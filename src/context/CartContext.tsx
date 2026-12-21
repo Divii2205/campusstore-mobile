@@ -7,6 +7,7 @@ import {
   addItem,
   countFor,
   decrementItem,
+  refreshItems,
   removeItem,
   totalAmount as sumAmount,
   totalItems as sumItems,
@@ -23,6 +24,8 @@ type CartContextValue = {
   addToCart: (product: Product) => void;
   /** Removes one unit. The row is removed at zero. An unknown id does nothing. */
   decrementQuantity: (productId: string) => void;
+  /** Refreshes name, price and pack size of basket rows from freshly loaded catalogue rows. */
+  syncProducts: (products: Product[]) => void;
   /** Removes the whole row for this product id. */
   removeFromCart: (productId: string) => void;
   /** Empties the basket. */
@@ -50,6 +53,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((previous) => decrementItem(previous, productId));
   }, []);
 
+  const syncProducts = useCallback((products: Product[]) => {
+    setItems((previous) => refreshItems(previous, products));
+  }, []);
+
   const removeFromCart = useCallback((productId: string) => {
     setItems((previous) => removeItem(previous, productId));
   }, []);
@@ -69,11 +76,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
       totalAmount,
       addToCart,
       decrementQuantity,
+      syncProducts,
       removeFromCart,
       clearCart,
       getProductCount,
     }),
-    [items, totalItems, totalAmount, addToCart, decrementQuantity, removeFromCart, clearCart, getProductCount],
+    [
+      items,
+      totalItems,
+      totalAmount,
+      addToCart,
+      decrementQuantity,
+      syncProducts,
+      removeFromCart,
+      clearCart,
+      getProductCount,
+    ],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

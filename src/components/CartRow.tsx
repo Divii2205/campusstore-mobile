@@ -52,7 +52,7 @@ export default function CartRow({ item, onIncrease, onDecrease, onRemove }: Cart
               onPress={() => onDecrease(product.id)}
               accessibilityRole="button"
               accessibilityLabel={`Remove one ${product.name}`}
-              hitSlop={6}
+              hitSlop={8}
               style={styles.stepButton}>
               <Text style={styles.stepText}>−</Text>
             </Pressable>
@@ -66,7 +66,7 @@ export default function CartRow({ item, onIncrease, onDecrease, onRemove }: Cart
               onPress={() => onIncrease(product.id)}
               accessibilityRole="button"
               accessibilityLabel={`Add one more ${product.name}`}
-              hitSlop={6}
+              hitSlop={8}
               style={styles.stepButton}>
               <Text style={styles.stepText}>+</Text>
             </Pressable>
@@ -82,7 +82,7 @@ export default function CartRow({ item, onIncrease, onDecrease, onRemove }: Cart
         accessibilityRole="button"
         accessibilityLabel={`Delete ${product.name} from cart`}
         hitSlop={8}
-        style={styles.removeButton}>
+        style={({ pressed }) => [styles.removeButton, pressed && styles.pressed]}>
         <Text style={styles.removeText}>Remove</Text>
       </Pressable>
     </View>
@@ -142,6 +142,15 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   lineTotal: { color: Colors.text, fontSize: FontSize.bodyLarge, fontWeight: '800' },
-  removeButton: { position: 'absolute', top: Spacing.sm, right: Spacing.md },
+  // A real tap area (at least 32 px tall), not just the text.
+  removeButton: {
+    position: 'absolute',
+    top: Spacing.xs,
+    right: Spacing.xs,
+    minHeight: 32,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.sm,
+  },
+  pressed: { opacity: 0.6 },
   removeText: { color: Colors.danger, fontSize: FontSize.caption, fontWeight: '700' },
 });

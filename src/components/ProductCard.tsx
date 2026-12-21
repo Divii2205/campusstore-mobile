@@ -52,7 +52,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               onPress={() => addToCart(product)}
               accessibilityRole="button"
               accessibilityLabel={`Add ${product.name}`}
-              hitSlop={6}
+              hitSlop={8}
               style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}>
               <Text style={styles.addText}>ADD</Text>
             </Pressable>
@@ -62,7 +62,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                 onPress={() => decrementQuantity(product.id)}
                 accessibilityRole="button"
                 accessibilityLabel={`Remove one ${product.name}`}
-                hitSlop={6}
+                hitSlop={8}
                 style={({ pressed }) => [styles.stepButton, pressed && styles.addPressed]}>
                 <Text style={styles.stepText}>−</Text>
               </Pressable>
@@ -77,7 +77,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                 onPress={() => addToCart(product)}
                 accessibilityRole="button"
                 accessibilityLabel={`Add one more ${product.name}`}
-                hitSlop={6}
+                hitSlop={8}
                 style={({ pressed }) => [styles.stepButton, pressed && styles.addPressed]}>
                 <Text style={styles.stepText}>+</Text>
               </Pressable>

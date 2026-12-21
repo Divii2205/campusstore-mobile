@@ -8,12 +8,16 @@ import type { Product } from '@/types/product';
  * different ids are two different rows.
  */
 
-/** Adds one unit. A new product gets a new row, a known product gets count + 1. */
+/**
+ * Adds one unit. A new product gets a new row, a known product gets count + 1.
+ * The row also takes the product as it is now, so the price in the cart is the
+ * price the shopper just saw on the card.
+ */
 export function addItem(items: CartItem[], product: Product): CartItem[] {
   const exists = items.some((item) => item.product.id === product.id);
   if (!exists) return [...items, { product, count: 1 }];
   return items.map((item) =>
-    item.product.id === product.id ? { ...item, count: item.count + 1 } : item,
+    item.product.id === product.id ? { product, count: item.count + 1 } : item,
   );
 }
 
@@ -50,4 +54,30 @@ export function totalAmount(items: CartItem[]): number {
 export function removeItem(items: CartItem[], productId: string): CartItem[] {
   if (!items.some((item) => item.product.id === productId)) return items;
   return items.filter((item) => item.product.id !== productId);
+}
+
+const sameProduct = (a: Product, b: Product): boolean =>
+  a.name === b.name &&
+  a.image === b.image &&
+  a.quantity === b.quantity &&
+  a.price === b.price &&
+  a.category_id === b.category_id;
+
+/**
+ * Updates the product details of rows that are already in the basket, using
+ * freshly loaded catalogue rows. Counts never change. Rows that are not in the
+ * new list are left alone. If nothing differs, the same list is returned,
+ * so React does not render again.
+ */
+export function refreshItems(items: CartItem[], latest: Product[]): CartItem[] {
+  if (items.length === 0 || latest.length === 0) return items;
+  const byId = new Map(latest.map((product) => [product.id, product]));
+  let changed = false;
+  const next = items.map((item) => {
+    const fresh = byId.get(item.product.id);
+    if (!fresh || sameProduct(item.product, fresh)) return item;
+    changed = true;
+    return { ...item, product: fresh };
+  });
+  return changed ? next : items;
 }

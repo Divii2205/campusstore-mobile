@@ -2,6 +2,18 @@
 
 All notable changes to CampusStore are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each course milestone is a tagged release.
 
+## [assignment-15] — Complete shopping flow
+
+### Added
+- `refreshItems` rule and `syncProducts` action. Basket rows now follow the catalogue after every category load. Counts never change.
+- `docs/CART.md` with the state shape, action contracts, derived totals, why the basket resets, and pack size versus selected count.
+- A 30-check regression matrix (`docs/evidence/A15-complete-shopping-flow.md`) and 5 more basket tests (26 in total).
+- A Cart section in the README, with a state diagram, and Week 4 results in `docs/TESTING.md`.
+
+### Fixed
+- **Stale price in the basket.** After a catalogue price change the card showed the new price while the bar and cart kept the old one. `addItem` and `syncProducts` now keep the row in step.
+- **Tiny Remove target.** The cart's Remove control is now a real button with a larger tap area, and the stepper buttons have a larger `hitSlop`.
+
 ## [assignment-14] — Interactive cart screen
 
 ### Added

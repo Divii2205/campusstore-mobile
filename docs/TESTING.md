@@ -64,3 +64,17 @@ Static checks for the final build:
 
 Still manual on a device: the **ADD** alert (`Alert` does nothing on the web preview).
 
+## 5. Week 4 cart checks (A11 to A15)
+
+| Area | How | Result | Evidence |
+| --- | --- | --- | --- |
+| Basket rules (add, decrement, remove, totals, refresh) | `npm run test:cart` (Node's test runner, no device) | ✅ 26 / 26 | [A11](evidence/A11-cart-foundation.md) · [A12](evidence/A12-quantity-selector.md) |
+| Shared cart (A11) | Browser, real Supabase | ✅ 11 / 11 | [A11](evidence/A11-cart-foundation.md) |
+| Quantity selector (A12) | Browser, real Supabase, 320 px screen | ✅ 11 / 11 | [A12](evidence/A12-quantity-selector.md) |
+| Floating bar (A13) | Browser, real Supabase | ✅ 15 / 15 | [A13](evidence/A13-floating-cart-bar.md) |
+| Cart screen (A14) | Browser, real Supabase | ✅ 19 / 19 | [A14](evidence/A14-cart-screen.md) |
+| Regression matrix (A15) | Browser, real Supabase | ✅ 30 / 30 (27 / 30 before the fixes) | [A15](evidence/A15-complete-shopping-flow.md) |
+
+Cart actions send no requests to the database. The A15 matrix checks that no write request is made.
+
+Manual on a phone or emulator: native tab bar spacing and safe-area insets. Only the web preview was measured.

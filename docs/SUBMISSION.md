@@ -211,3 +211,16 @@ Assignments 11 to 15 add an in-memory basket that is shared by every screen. Eac
 **Change summary:** `/cart` is now a `FlatList` of unique rows keyed by product id. `CartRow` shows the image, name, pack size, unit price, count and line total, and uses the existing add and decrement actions. The provider gained `removeFromCart` and `clearCart`. The footer shows the total, items and products from the same basket. Clear Cart asks first, and an empty basket shows a friendly view with Start Shopping and no stale total or checkout button. Cards, the bar and the cart stay in sync after Back.
 
 **Demo script:** Add 2 notebooks and 3 pens → open the cart → show rows and footer → plus and minus → remove the notebook row → Clear Cart then Cancel → Clear Cart then confirm → empty view → Start Shopping → ADD is back on the cards.
+
+## Assignment 15 — Complete shopping flow
+
+| Item | Value |
+| --- | --- |
+| Tag | [`assignment-15`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-15) |
+| Screenshots | [Cart with three products from three categories](../demo/screenshots/A15-1-cart-three-products.png) · [Empty category and failed request](../demo/screenshots/A15-2-empty-vs-error.png) |
+| Demo (30–60 s, longer allowed for the last milestone) | [demo/videos/A15-complete-shopping-flow.mp4](../demo/videos/A15-complete-shopping-flow.mp4) |
+| Test evidence | [docs/evidence/A15-complete-shopping-flow.md](evidence/A15-complete-shopping-flow.md) |
+
+**Change summary:** Ran a full browse, add, adjust, cart, remove and return flow with three products from three categories, and kept one provider above the routes. A 30-check regression matrix against the live database found two real problems and both are fixed: a basket row kept a stale price after the catalogue price changed (the card and the bar disagreed), and the cart's Remove control was too small to tap. The empty, failed-request, offline and unknown-id states from A10 still show different messages with no mock products. `docs/CART.md` documents the state shape, actions, derived totals, why the basket resets on restart, and pack size versus count.
+
+**Demo script:** Add products from three categories → open the cart and show all four surfaces agree → adjust and remove → go back → reload to show the reset → show Restocking soon, the failed-request view and Category not found.

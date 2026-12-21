@@ -31,11 +31,11 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
 
 | | |
 | --- | --- |
-| **Product type** | A browsing app, with no checkout. **ADD** shows a "cart coming soon" message for the product. |
+| **Product type** | A shopping app with an in-memory basket. There is no checkout and no payment. |
 | **Audience** | Students on North Campus |
 | **Platforms** | Android and iOS through Expo Go or a native build. Web is supported for previews. |
 | **Data** | Live from a Supabase (PostgreSQL) backend. The public API is read-only. |
-| **Status** | All 10 milestones delivered (see [Releases](#releases--submissions)) |
+| **Status** | All 15 milestones delivered (see [Releases](#releases--submissions)) |
 
 ## Features
 
@@ -46,6 +46,7 @@ CampusStore helps students find stationery, snacks, study gear, bottles and host
 | ☁️ **Live catalogue** | Categories and products load from Supabase. Home and the category screen each have loading, error and empty views. A missing `.env` shows a readable message. |
 | 🗂️ **Categories** | One dynamic route, `/category/[id]`. Category chips let you switch categories without leaving the screen. A header shows the item count. |
 | 🛍️ **Catalog** | A two-column `FlatList` of reusable product cards filled from the database. Each card shows the image, name, pack size, `₹` price and **ADD**. An odd count keeps every card the same width. |
+| 🛒 **Cart** | **ADD** becomes a minus, count and plus selector. A floating bar shows the items and the total. A cart screen lists every row with line totals, remove and a confirmed clear. The basket is shared by every screen and lives in memory. |
 | 🧭 **Edge cases** | Four different views: loading, a request error, a valid empty category (*Restocking soon*) and *404 · Category not found* for an unknown id. |
 | 🖼️ **Image fallback** | If a remote image fails to load, the card shows the item's initial instead of a broken image. |
 | ℹ️ **Explore** | Store timings with an open/closed status, 3 pickup points with walking times, and how the service works. |
@@ -115,6 +116,7 @@ When the dev server is running, use one of these:
 | `npm run android` · `npm run ios` · `npm run web` | Start the app on a specific platform |
 | `npm run lint` | Run ESLint with `eslint-config-expo` |
 | `npx tsc --noEmit` | Type-check the project in strict mode |
+| `npm run test:cart` | Run the basket logic tests (no device or network needed) |
 
 ## Architecture
 
@@ -125,6 +127,7 @@ Root Stack ─ src/app/_layout.tsx
 ├── (tabs) ─ native tab navigator ─ src/app/(tabs)/_layout.tsx
 │   ├── Home      /           search · promos · live category grid
 │   └── Explore   /explore    timings · pickup points · how it works
+├── cart                      the basket: rows, line totals, remove, confirmed clear, empty view
 └── category/[id]             pushed above the tabs; back returns to Home
         ├── loading                  →  spinner
         ├── request failed           →  error view  ("Couldn’t load this category")
@@ -151,10 +154,11 @@ campusstore-mobile/
 ├── assets/images/              App icon, adaptive icon layers, splash, favicon, tab icons
 ├── docs/
 │   ├── assets/                 README imagery (hero, screenshots)
+│   ├── CART.md                 How the basket works: state, actions, totals
 │   ├── DEMO_SCRIPT.md          What to show and say in each demo video
 │   ├── SUBMISSION.md           Submission record for each milestone
 │   ├── TESTING.md              QA test plan and latest results
-│   ├── evidence/               Test evidence for each Week 3 milestone
+│   ├── evidence/               Test evidence for each Week 3 and Week 4 milestone
 │   └── postman/                Postman collection for the Data API checks
 ├── src/
 │   ├── app/                    Routes (Expo Router, file-based)
@@ -163,22 +167,48 @@ campusstore-mobile/
 │   │   │   ├── _layout.tsx     Native tabs
 │   │   │   ├── index.tsx       Home
 │   │   │   └── explore.tsx     Explore
-│   │   └── category/[id].tsx   Dynamic category screen
+│   │   ├── category/[id].tsx   Dynamic category screen
+│   │   └── cart.tsx            Cart screen
 │   ├── components/             Reusable UI
+│   │   ├── CartRow.tsx
 │   │   ├── CategoryCard.tsx
+│   │   ├── FloatingCartBar.tsx
 │   │   ├── ProductCard.tsx
 │   │   ├── SectionHeader.tsx
 │   │   ├── SearchIcon.tsx
 │   │   └── app-tabs(.web).tsx
 │   ├── constants/theme.ts      Design tokens: colour, spacing, radius, type, elevation
-│   ├── types/                  category.ts · product.ts
+│   ├── context/                CartContext.tsx (provider and hook) · cartLogic.ts (pure basket rules)
+│   ├── types/                  category.ts · product.ts · cart.ts
 │   └── data/promotions.ts      Promo banner content (not catalogue data)
 ├── database/                   SQL: schema, seed, queries, permissions
+├── tests/                      Basket logic tests (npm run test:cart)
 ├── utils/supabase.ts           Supabase client (publishable key only)
 ├── .env.example                Blank settings to copy into .env
 ├── CHANGELOG.md
 └── README.md
 ```
+
+### Cart and shared state
+
+```text
+_layout.tsx
+└── CartProvider                 one basket for the whole app (useState, in memory)
+    ├── ProductCard              ADD or − count +        reads getProductCount(id)
+    ├── FloatingCartBar          items and total         reads totalItems, totalAmount
+    └── cart screen              rows and footer         reads items and the totals
+```
+
+| Idea | How |
+| --- | --- |
+| One source of truth | `items: CartItem[]` is the only stored basket state. |
+| Derived totals | `totalItems` and `totalAmount` are worked out with `reduce` every time. They are never stored. |
+| Identity | A row is found by product id, never by name. |
+| Pack size and count | `product.quantity` is the pack size label. `CartItem.count` is how many were picked. |
+| Updates | Functional and immutable. Fast taps never lose a count. |
+| Reset | The basket is in memory, so a restart empties it. |
+
+Full notes: [docs/CART.md](docs/CART.md).
 
 ### Data model
 
@@ -297,6 +327,8 @@ Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/
 | UI flows, local data (A1–A5) | Scripted; see [docs/TESTING.md](docs/TESTING.md) | ✅ 17 / 17 passing |
 | Live Home categories (A9) | Scripted, real Supabase project | ✅ 16 / 16 passing |
 | Live category products (A10) | Scripted, real Supabase project | ✅ 29 / 29 passing |
+| Basket logic (A11–A15) | `npm run test:cart` | ✅ 26 / 26 passing |
+| Cart regression matrix (A15) | Scripted, real Supabase project | ✅ 30 / 30 passing (27 / 30 before two fixes) |
 | Database rules (A6–A8) | SQL checks and Postman; see [docs/evidence](docs/evidence/) | ✅ Passing |
 
 ### Test scenarios
@@ -309,24 +341,29 @@ Evidence: [A6 schema](docs/evidence/A6-schema.md) · [A7 seed and queries](docs/
 | Turn off the network, then open a category | A readable error, not a crash |
 | Switch categories with the chips, then press Back | The right products show and Back works |
 | Odd number of products | All cards are the same width and the count is correct |
-| Tap **ADD** | A product-specific placeholder alert. Nothing is saved. |
+| Tap **ADD**, then plus and minus | The count follows. At zero the card shows **ADD** again. |
+| Add from two categories, open the cart | Rows, line totals, bar and cart footer all agree |
+| Remove a row, or clear the cart (and cancel once) | Only that row goes. Clear asks first. An empty cart shows no total. |
+| Reload the page | The basket is empty again (it is kept in memory only) |
 | Change a product in the Table Editor, then reopen its category | The change shows without a code change |
 
 ### Known limitations
 
 - Product photos are Unsplash links. If the network or a link fails, the card shows the item's initial.
-- The web preview does not show `Alert`, so the **ADD** alert needs a phone or emulator.
+- The basket lives in memory. Closing or reloading the app empties it.
+- Basket prices are refreshed when a category loads or a product is added again.
+- Layout was measured in the web preview only. A phone or emulator is still needed for the native tab bar and safe areas.
 
 ### Scope
 
-The project stays within the course syllabus (Weeks 1 to 3). These are out of scope on purpose:
+The project stays within the course syllabus (Weeks 1 to 4). These are out of scope on purpose:
 
 - authentication and user accounts
 - storage uploads and realtime updates
 - a custom backend server
-- Context API or Redux, and any cart state or counters
-- persistence on the device
-- payments or checkout
+- Redux or any state library (the basket uses the Context API)
+- saving the basket on the device
+- payments, checkout or orders
 - a real product search screen
 - third-party UI libraries
 
@@ -350,6 +387,7 @@ Each milestone builds on the previous one in this repository and is marked with 
 | A12 · Quantity selector | [`assignment-12`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-12) | ADD becomes minus, count and plus; `decrementQuantity` removes the row at zero; 11 logic tests | [▶ Watch](demo/videos/A12-quantity-selector.mp4) |
 | A13 · Floating cart bar | [`assignment-13`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-13) | Derived totals with `reduce`, reusable `FloatingCartBar` on Home and categories, `/cart` route, 16 logic tests | [▶ Watch](demo/videos/A13-floating-cart-bar.mp4) |
 | A14 · Cart screen | [`assignment-14`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-14) | `FlatList` cart with line totals, remove, confirmed clear, empty state, 21 logic tests | [▶ Watch](demo/videos/A14-cart-screen.mp4) |
+| A15 · Complete shopping flow | [`assignment-15`](https://github.com/Divii2205/campusstore-mobile/tree/assignment-15) | Three-product flow, 30-check regression matrix, stale-price bug fixed, `docs/CART.md` | [▶ Watch](demo/videos/A15-complete-shopping-flow.mp4) |
 
 ## License
 

@@ -56,7 +56,7 @@ function readableError(message: string): string {
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { totalItems } = useCart();
+  const { totalItems, syncProducts } = useCart();
 
   // The answer for one route id. It is tagged with that id, so an answer for an
   // old id is never shown under a new one. This also resets the screen on every id change.
@@ -117,21 +117,24 @@ export default function CategoryScreen() {
         }
         const categoryRow = categoryResult.data as CategoryRow | null;
         const rows = (productsResult.data ?? []) as ProductRow[];
+        const loaded: Product[] = rows.map((row) => ({
+          id: String(row.id),
+          name: row.name,
+          image: row.image,
+          category_id: String(row.category_id),
+          quantity: row.quantity,
+          price: Number(row.price),
+        }));
         setResult({
           forId: categoryId,
           error: null,
           category: categoryRow
             ? { id: String(categoryRow.id), name: categoryRow.name, image: categoryRow.image }
             : null,
-          products: rows.map((row) => ({
-            id: String(row.id),
-            name: row.name,
-            image: row.image,
-            category_id: String(row.category_id),
-            quantity: row.quantity,
-            price: Number(row.price),
-          })),
+          products: loaded,
         });
+        // Keep basket rows in step with the catalogue the shopper is looking at.
+        syncProducts(loaded);
       } catch (err) {
         if (!active) return;
         const message = err instanceof Error ? err.message : 'Something went wrong while loading this category.';
@@ -143,7 +146,7 @@ export default function CategoryScreen() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, syncProducts]);
 
   const goHome = () => {
     if (router.canGoBack()) {

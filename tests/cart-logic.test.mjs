@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addItem, countFor, decrementItem, removeItem, totalAmount, totalItems } from '../src/context/cartLogic.ts';
+import { addItem, countFor, decrementItem, refreshItems, removeItem, totalAmount, totalItems } from '../src/context/cartLogic.ts';
 
 const notebook = { id: '10', name: 'Ruled Spiral Notebook', image: '', category_id: '2', quantity: 'A5 · 200 pages', price: 50 };
 const otherNotebook = { ...notebook, id: '99' }; // same display name, different id
@@ -163,4 +163,45 @@ test('A14: clearing is an empty list with zero totals and ADD for every product'
   assert.equal(totalItems(cleared), 0);
   assert.equal(totalAmount(cleared), 0);
   assert.equal(countFor(cleared, '12'), 0);
+});
+
+test('A15: refreshItems updates the price of a row without changing its count', () => {
+  const items = addItem(addItem([], notebook), notebook);          // 2 x ₹50
+  const dearer = { ...notebook, price: 60 };
+  const after = refreshItems(items, [dearer]);
+  assert.equal(after[0].product.price, 60);
+  assert.equal(after[0].count, 2);
+  assert.equal(totalAmount(after), 120);
+});
+
+test('A15: refreshItems returns the same list when nothing changed', () => {
+  const items = addItem([], notebook);
+  assert.equal(refreshItems(items, [{ ...notebook }]), items);
+  assert.equal(refreshItems(items, []), items);
+  const empty = [];
+  assert.equal(refreshItems(empty, [notebook]), empty);
+});
+
+test('A15: refreshItems ignores products that are not in the basket and keeps other rows', () => {
+  const items = addItem(addItem([], notebook), pen);
+  const after = refreshItems(items, [{ ...pen, price: 35 }, { ...lamp, price: 1 }]);
+  assert.equal(after.length, 2);
+  assert.equal(after[0], items[0]);                 // the notebook row is untouched
+  assert.equal(after[1].product.price, 35);
+  assert.equal(countFor(after, '12'), 0);           // the lamp was never added
+});
+
+test('A15: refreshItems never changes the old list', () => {
+  const items = addItem([], notebook);
+  const snapshot = JSON.stringify(items);
+  refreshItems(items, [{ ...notebook, price: 99 }]);
+  assert.equal(JSON.stringify(items), snapshot);
+});
+
+test('A15: adding again uses the product as it is now (price seen on the card)', () => {
+  const once = addItem([], notebook);                          // ₹50
+  const twice = addItem(once, { ...notebook, price: 60 });     // the card now says ₹60
+  assert.equal(twice[0].count, 2);
+  assert.equal(twice[0].product.price, 60);
+  assert.equal(totalAmount(twice), 120);
 });
