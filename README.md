@@ -229,7 +229,6 @@ campusstore-mobile/
 │   ├── assets/                 README imagery (hero, screenshots)
 │   ├── AUTH.md                 Sessions, sign out, and why this is not production security
 │   ├── CART.md                 How the basket works: state, actions, totals
-│   ├── DEMO_SCRIPT.md          What to show and say in each demo video
 │   ├── SUBMISSION.md           Submission record for each milestone
 │   ├── TESTING.md              QA test plan and latest results
 │   ├── evidence/               Test evidence for each Week 3 and Week 4 milestone

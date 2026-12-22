@@ -100,7 +100,7 @@ Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreS
 
 **Change summary:** Created a Supabase project and the `category` and `products` tables with generated ids, a unique category name, a nonnegative numeric price and a required foreign key (`ON DELETE RESTRICT`). Row Level Security is on for both tables, with no policies yet. The SQL is saved in `database/schema.sql`, and `database/schema-checks.sql` tries to break each rule. The app is unchanged and still uses its local arrays.
 
-**Demo script:** Title card → Supabase Table Editor with both tables and RLS on → `schema.sql` with the key rules highlighted → one-category-to-many-products diagram → constraint query in the SQL Editor → check results. Full script with times: [docs/DEMO_SCRIPT.md](DEMO_SCRIPT.md).
+**Demo script:** Title card → Supabase Table Editor with both tables and RLS on → `schema.sql` with the key rules highlighted → one-category-to-many-products diagram → constraint query in the SQL Editor → check results.
 
 ## Assignment 7 — Seed data and SQL exercises
 
@@ -113,7 +113,7 @@ Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreS
 
 **Change summary:** Loaded the original campus catalogue into Supabase with `database/seed.sql`: 6 categories and 15 products, each with a numeric price, a pack-size label and an HTTPS photo. Products find their category by name, so no id is assumed, and the script can run twice without duplicates. Four categories have 3 products, which gives odd counts for the grid. *Exam Kits* is empty on purpose. One product was added by hand in the Table Editor. `database/queries.sql` holds the 7 exercises (list, filter, search, price filter and sort, join, count with a `LEFT JOIN`, and a targeted update of one image). The app is unchanged.
 
-**Demo script:** Title card → `seed.sql` (batch insert, no duplicates) → all rows in the SQL Editor → counts per category with Exam Kits at 0 → one category → under ₹100, search and join → targeted update and the product added by hand. Full script: [docs/DEMO_SCRIPT.md](DEMO_SCRIPT.md).
+**Demo script:** Title card → `seed.sql` (batch insert, no duplicates) → all rows in the SQL Editor → counts per category with Exam Kits at 0 → one category → under ₹100, search and join → targeted update and the product added by hand.
 
 ## Assignment 8 — Secure Data API
 
@@ -126,7 +126,7 @@ Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreS
 
 **Change summary:** Made the catalogue publicly readable and not writable. `database/permissions.sql` revokes everything for `anon` and `authenticated`, grants `SELECT` only, keeps RLS on, and adds one `SELECT` policy per table. A Postman collection tests four reads and a guest PATCH. The guest PATCH is refused with `401` and the price stays the same. The write-up explains the difference between table exposure, operation privileges and row policies, and why only the publishable key is used in a client. The app is unchanged.
 
-**Demo script:** Title card → which keys may go in the app → exposure, grants and row policies → `permissions.sql` → four GET requests return 200 → guest PATCH is denied with 401 → price is unchanged. Full script: [docs/DEMO_SCRIPT.md](DEMO_SCRIPT.md).
+**Demo script:** Title card → which keys may go in the app → exposure, grants and row policies → `permissions.sql` → four GET requests return 200 → guest PATCH is denied with 401 → price is unchanged.
 
 ## Assignment 9 — Live categories
 
@@ -139,7 +139,7 @@ Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreS
 
 **Change summary:** Installed `@supabase/supabase-js` and added `utils/supabase.ts`, which reads the project URL and **publishable** key from `.env` (`.env.example` has blank placeholders, and `.env` is ignored). Moved `Category` to `src/types/category.ts` and converted database ids to strings. Home now loads categories with `useState` and `useEffect` once per mount, selects `id, name, image`, and ignores late answers after cleanup. It shows loading, error and empty states, and a readable message when the settings are missing. The reusable `CategoryCard` grid, search preview, clear button, tabs and navigation still work. **Limitation:** the category screen keeps its local products until Assignment 10, and its local ids are aligned with the database ids.
 
-**Demo script:** Home loads live categories → search and clear → open Study Gear and go back → request error → empty catalogue → missing settings. Optional live check: edit a category name in the Table Editor and reload. Full script: [docs/DEMO_SCRIPT.md](DEMO_SCRIPT.md).
+**Demo script:** Home loads live categories → search and clear → open Study Gear and go back → request error → empty catalogue → missing settings. Optional live check: edit a category name in the Table Editor and reload.
 
 ## Assignment 10 — Live product catalogue
 
@@ -152,7 +152,7 @@ Assignments 6 to 10 move the catalogue from local arrays to a Supabase (PostgreS
 
 **Change summary:** Moved `Product` to `src/types/product.ts` and renamed `categoryId` to `category_id`. The category screen reads the route id and asks Supabase for the category (`eq` + `maybeSingle`) and its products (`eq` on `category_id`) together with `Promise.all`. It fetches again when the id changes and ignores answers for old ids. Loading, request error, valid empty category and category not found are four different views. Ids become strings and `price` a number. The reusable `ProductCard` and two-column `FlatList` stay, with a layout-only empty cell so an odd last card keeps its width. The local catalogue files and the bestsellers strip (which used them) are removed. **ADD** is still a placeholder alert. The README now covers the architecture, schema relationship, setup, security model, test scenarios and screenshots.
 
-**Demo script:** Home → open Stationery → server-side filter → odd-count grid → switch chips → Highlighter Set from the Table Editor → Exam Kits empty message → `/category/9999` → request failure. Full script: [docs/DEMO_SCRIPT.md](DEMO_SCRIPT.md).
+**Demo script:** Home → open Stationery → server-side filter → odd-count grid → switch chips → Highlighter Set from the Table Editor → Exam Kits empty message → `/category/9999` → request failure.
 
 ---
 
